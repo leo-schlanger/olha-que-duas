@@ -417,7 +417,7 @@ const Servicos = () => {
             </Link>
 
             <h3 className="mt-10 font-display text-2xl font-semibold text-foreground md:text-3xl">Marcas que caminham connosco</h3>
-            <ul className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-7">
+            <ul className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-8">
               {siteConfig.partners.map((p) => (
                 <li key={p.name} className="rounded-xl bg-white p-2 shadow-sm ring-1 ring-black/5">
                   <img src={p.logo} alt={p.name} width={96} height={96} loading="lazy" className="aspect-square w-full rounded-lg object-contain" />

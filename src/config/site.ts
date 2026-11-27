@@ -125,6 +125,11 @@ export const siteConfig = {
       logo: "/partners/clicksaber.jpg",
       url: "https://clicksaber.org",
     },
+    {
+      name: "Astral Vita",
+      logo: "/partners/astralvita.jpg",
+      url: "https://astralvita.com/",
+    },
   ],
   // Rock in Rio Lisboa — Festival Mode
   // enabled: true → decorações festivas em todo o site (durante o festival)
