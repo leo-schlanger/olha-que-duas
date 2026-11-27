@@ -15,3 +15,19 @@ describe("news pages in the SPA", () => {
     expect(document.querySelector('meta[name="googlebot"]')?.getAttribute("content")).toMatch(/^index, follow/);
   });
 });
+
+// Not-found pages (noindex: true): no canonical; back to the home canonical on leave (27/11/2026).
+describe("not-found pages in the SPA", () => {
+  it("remove the canonical and restore it on leave", () => {
+    const { unmount } = renderHook(() => useMetaTags({ title: "Página não encontrada", url: "https://www.olhaqueduas.com/noticias/x", noindex: true }));
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex, nofollow");
+    unmount();
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toMatch(/^https:\/\/www\.olhaqueduas\.com/);
+  });
+
+  it("news (noindex, follow) keep their own canonical", () => {
+    renderHook(() => useMetaTags({ title: "Notícia", url: "https://www.olhaqueduas.com/noticias/uma", noindex: "follow" }));
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://www.olhaqueduas.com/noticias/uma");
+  });
+});

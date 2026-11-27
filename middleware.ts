@@ -224,12 +224,11 @@ function html(meta: Meta): Response {
 
 // Exclusivo slug that does not exist: a real 404 for crawlers instead of the
 // SPA's 200 (soft 404).
-function notFound(url: string, back = '/programas', label = 'Ver os Programas'): Response {
+function notFound(_url: string, back = '/programas', label = 'Ver os Programas'): Response {
   return new Response(`<!DOCTYPE html><html lang="pt-PT"><head>
     <meta charset="utf-8">
     <title>Página não encontrada | Olha que Duas</title>
     <meta name="robots" content="noindex, nofollow">
-    <link rel="canonical" href="${escapeHtml(url)}">
   </head><body><h1>Página não encontrada</h1><p><a href="https://www.olhaqueduas.com${back}">${label}</a></p></body></html>`, {
     status: 404,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 's-maxage=300' },

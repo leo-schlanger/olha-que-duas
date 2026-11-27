@@ -125,7 +125,9 @@ export function useMetaTags(config: MetaTagsConfig) {
 
     // Basic meta tags
     updateMetaTag('description', fullDescription, false);
-    updateLinkTag('canonical', fullUrl);
+    // A not-found page (noindex: true) has no canonical (Search Console, 27/11/2026).
+    if (noindex === true) document.querySelector('link[rel="canonical"]')?.remove();
+    else updateLinkTag('canonical', fullUrl);
 
     // Robots
     // index.html also has a googlebot tag: keep both in step.
