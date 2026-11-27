@@ -5,7 +5,7 @@ import { execSync } from "node:child_process";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { pathToRegexp } from "path-to-regexp";
-import middleware, { config, legacyRedirect } from "../../middleware";
+import middleware, { CASE_FOLDED, config, legacyRedirect } from "../../middleware";
 import vercel from "../../vercel.json";
 import { notFoundShell } from "./notFoundShell";
 
@@ -101,7 +101,6 @@ describe("slugs that cannot exist: 404 to search engines, without asking the dat
       try {
         for (const slug of bad) {
           if (fam.startsWith("/noticias") && (slug === "abc-" || slug === "x")) continue; // NEWS_SLUG_REGEX: 96 real slugs end in "-"
-          if (fam.startsWith("/programas") && slug.includes("%")) continue; // first a 301 to the lower-case form
           const res = await middleware(new Request(`https://www.olhaqueduas.com${fam.replace("S", slug)}`, { headers: { "user-agent": GOOGLEBOT } }));
           expect(res?.status, `${fam} ${slug.slice(0, 12)}`).toBe(404);
         }
@@ -109,6 +108,66 @@ describe("slugs that cannot exist: 404 to search engines, without asking the dat
       } finally {
         fetchSpy.mockRestore();
       }
+    });
+  }
+});
+
+describe("any case: one 301 to lower case for every SPA section (qa r1, 27/11/2026)", () => {
+  const PERSON = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0 Safari/537.36";
+  const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+  const samples = spaRewrites.map((r) => r.source.replace(":programSlug", "mente-aberta").replace(/:\w+/g, "uma-peca"));
+  const variants = (p: string) => {
+    const segs = p.split("/");
+    const title = segs.map((x) => (x ? x[0].toUpperCase() + x.slice(1) : x)).join("/");
+    const firstUpper = ["", segs[1].toUpperCase(), ...segs.slice(2)].join("/");
+    return [title, p.toUpperCase(), firstUpper, title + "/", p.toUpperCase() + "/"].filter((v) => v !== p);
+  };
+
+  it("CASE_FOLDED = the first segment of every SPA rewrite", () => {
+    const firsts = [...new Set(spaRewrites.map((r) => r.source.split("/")[1]))].sort();
+    expect([...CASE_FOLDED].sort()).toEqual(firsts);
+  });
+
+  for (const ua of [PERSON, GOOGLEBOT]) {
+    it(`${ua === PERSON ? "people" : "Googlebot"}: every variant is in the matcher and gets one 301 to the lower-case path`, async () => {
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("no network in tests"));
+      try {
+        let n = 0;
+        for (const p of samples) {
+          for (const v of variants(p)) {
+            expect(inMatcher(v), v).toBe(true);
+            const res = await middleware(new Request(`https://www.olhaqueduas.com${v}?a=1`, { headers: { "user-agent": ua } }));
+            expect(res?.status, v).toBe(301);
+            expect(res?.headers.get("location"), v).toBe(`https://www.olhaqueduas.com${p}?a=1`);
+            n++;
+          }
+        }
+        expect(n).toBeGreaterThan(80);
+      } finally {
+        fetchSpy.mockRestore();
+      }
+    });
+  }
+
+  it("lower-case paths are not redirected", async () => {
+    for (const p of samples) {
+      const res = await middleware(new Request(`https://www.olhaqueduas.com${p}`, { headers: { "user-agent": PERSON } }));
+      expect(res?.status, p).not.toBe(301);
+    }
+  });
+
+  it("/404.html asked for directly is a 404", async () => {
+    expect(inMatcher("/404.html")).toBe(true);
+    const res = await middleware(new Request("https://www.olhaqueduas.com/404.html", { headers: { "user-agent": PERSON } }));
+    expect(res?.status).toBe(404);
+  });
+});
+
+describe("old logo address used by e-mails and the app (qa r1)", () => {
+  for (const f of ["public/logo-olha-que-duas.png", "public/assets/logo-olha-que-duas-BfEMMZfu.png"]) {
+    it(`${f} is a real PNG`, () => {
+      const buf = readFileSync(resolve(root, f));
+      expect(buf.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
     });
   }
 });
@@ -130,6 +189,8 @@ describe("404.html", () => {
     expect(page).toContain('<meta name="googlebot" content="noindex, follow" />');
     expect(page).not.toMatch(/rel="canonical"/);
     expect(page).not.toMatch(/content="index,/);
+    expect(page).toContain("<title>Página não encontrada | Olha que Duas</title>");
+    expect(page.match(/<title>/g)).toHaveLength(1);
   });
 
   it("keeps the rest of the shell (the SPA renders «Página não encontrada»)", () => {

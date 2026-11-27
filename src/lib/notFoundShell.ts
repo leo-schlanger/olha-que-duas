@@ -5,9 +5,12 @@
  */
 export function notFoundShell(html: string): string {
   const out = html
+    .replace(/<title>[\s\S]*?<\/title>/, "<title>Página não encontrada | Olha que Duas</title>")
+    .replace(/<meta name="(title|description)" content="[^"]*"\s*\/?>/g, (_m, name: string) =>
+      `<meta name="${name}" content="${name === "title" ? "Página não encontrada | Olha que Duas" : "A página que procura não existe ou foi movida."}" />`)
     .replace(/<meta name="(robots|googlebot|bingbot)" content="[^"]*"\s*\/?>/g, '<meta name="$1" content="noindex, follow" />')
     .replace(/\s*<link rel="canonical"[^>]*>/, "");
-  if (/rel="canonical"/.test(out) || (out.match(/content="noindex, follow"/g) ?? []).length < 2 || /content="index\b/.test(out)) {
+  if (/rel="canonical"/.test(out) || (out.match(/content="noindex, follow"/g) ?? []).length < 2 || /content="index\b/.test(out) || !out.includes("<title>Página não encontrada | Olha que Duas</title>")) {
     throw new Error("404.html: robots/googlebot/canonical tags not found in index.html");
   }
   return out;

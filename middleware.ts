@@ -13,7 +13,18 @@ export const config = {
     '/:gone([Vv][Ii][Aa][Gg][Ee][Nn][Ss])', '/:gone([Vv][Ii][Aa][Gg][Ee][Nn][Ss])/:path*',
     '/kids', '/kids/:path*', '/auditoria-gratuita', '/rockinrio',
     // Trailing slash and /index.html get one 301 here too (Search Console, 27/11/2026).
-    '/index.html'],
+    '/index.html', '/404.html',
+    // Any case: /Programas/Mente-Aberta -> one 301 to lower case (qa r1, 27/11/2026). Keep in step with CASE_FOLDED.
+    '/:any([Ss][Ee][Rr][Vv][Ii][Cc][Oo][Ss])', '/:any([Ss][Ee][Rr][Vv][Ii][Cc][Oo][Ss])/:path*',
+    '/:any([Nn][Oo][Tt][Ii][Cc][Ii][Aa][Ss])', '/:any([Nn][Oo][Tt][Ii][Cc][Ii][Aa][Ss])/:path*',
+    '/:any([Pp][Rr][Oo][Gg][Rr][Aa][Mm][Aa][Ss])', '/:any([Pp][Rr][Oo][Gg][Rr][Aa][Mm][Aa][Ss])/:path*',
+    '/:any([Kk][Ii][Dd][Ss])', '/:any([Kk][Ii][Dd][Ss])/:path*',
+    '/:any([Nn][Ee][Ww][Ss][Ll][Ee][Tt][Tt][Ee][Rr])', '/:any([Nn][Ee][Ww][Ss][Ll][Ee][Tt][Tt][Ee][Rr])/:path*',
+    '/:any([Pp][Rr][Ii][Vv][Aa][Cc][Ii][Dd][Aa][Dd][Ee])', '/:any([Pp][Rr][Ii][Vv][Aa][Cc][Ii][Dd][Aa][Dd][Ee])/:path*',
+    '/:any([Tt][Ee][Rr][Mm][Oo][Ss])', '/:any([Tt][Ee][Rr][Mm][Oo][Ss])/:path*',
+    '/:any([Aa][Uu][Dd][Ii][Tt][Oo][Rr][Ii][Aa]-[Gg][Rr][Aa][Tt][Uu][Ii][Tt][Aa])', '/:any([Aa][Uu][Dd][Ii][Tt][Oo][Rr][Ii][Aa]-[Gg][Rr][Aa][Tt][Uu][Ii][Tt][Aa])/:path*',
+    '/:any([Ff][Aa][Qq])', '/:any([Ff][Aa][Qq])/:path*',
+    '/:any([Rr][Oo][Cc][Kk][Ii][Nn][Rr][Ii][Oo])', '/:any([Rr][Oo][Cc][Kk][Ii][Nn][Rr][Ii][Oo])/:path*'],
 };
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || '';
@@ -50,6 +61,14 @@ export function legacyRedirect(path: string, search = ''): string | null {
   const one = rest.match(/^\/([^/]+)$/);
   if (one && LEGACY_NEWS_SLUGS.has(one[1])) return `/programas/noticias-olha-que-duas/${one[1]}`;
   return `/programas${rest}${search}`;
+}
+/** SPA sections whose address is folded to lower case (the matcher has an any-case entry for each). */
+export const CASE_FOLDED = ['servicos', 'noticias', 'programas', 'galeria', 'kids', 'newsletter', 'privacidade', 'termos', 'auditoria-gratuita', 'faq', 'rockinrio'];
+export function caseFolded(path: string): string {
+  // Percent-escapes keep their case (%C3%A7 and %c3%a7 are the same address).
+  const lower = path.replace(/%[0-9a-f]{2}|[^%]+/gi, (m) => (m.startsWith('%') ? m.toUpperCase() : m.toLowerCase()));
+  const first = path.toLowerCase().split('/')[1] ?? '';
+  return CASE_FOLDED.includes(first) ? lower : path;
 }
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || '';
 
@@ -279,8 +298,11 @@ async function handle(request: Request): Promise<Response | undefined> {
   const target = legacyRedirect(path, url.search);
   if (target) return moved(target);
   if (path === '/index.html') return moved(`/${url.search}`);
-  // One canonical form: /servicos/ -> /servicos (qa r4).
-  if (path.length > 1 && path.endsWith('/')) return moved(`${path.replace(/\/+$/, '')}${url.search}`);
+  // Asked for directly, the 404 page is a 404 too.
+  if (path === '/404.html') return notFound(`${SITE}${path}`, '/', 'Ir para o início');
+  // One canonical form in one 301: /servicos/ -> /servicos (qa r4), /Programas/Mente-Aberta/ -> lower case.
+  const canonicalPath = caseFolded(path.length > 1 ? path.replace(/\/+$/, '') : path);
+  if (canonicalPath !== path) return moved(`${canonicalPath}${url.search}`);
 
   // // ========== HISTÓRIAS ==========
   // // Único sítio onde os motores de busca recebem HTML pré-renderizado: o
@@ -291,17 +313,6 @@ async function handle(request: Request): Promise<Response | undefined> {
     // if (!isSocialCrawler && !isSearchCrawler) return;
     // return handleStories(path, isSearchCrawler);
   // }
-
-  // One canonical form for every visitor: /Programas/Mente-Aberta/ -> /programas/mente-aberta.
-  if (/^\/programas/i.test(path)) {
-    const canonical = path.toLowerCase().replace(/\/+$/, '') || '/';
-    if (canonical !== path) {
-      return new Response(null, {
-        status: 301,
-        headers: { Location: `https://www.olhaqueduas.com${canonical}${url.search}`, 'Cache-Control': 's-maxage=86400' },
-      });
-    }
-  }
 
   if (!isSocialCrawler && !isSearchCrawler) return;
 
