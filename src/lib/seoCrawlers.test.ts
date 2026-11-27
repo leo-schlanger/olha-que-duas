@@ -37,7 +37,7 @@ const NOT_IN_ROUTE_META = new Set([
 ]);
 
 describe("every fixed SPA route has its own head for search engines", () => {
-  const fixed = [...app.matchAll(/<Route path="([^"]+)"/g)]
+  const fixed = [...app.matchAll(/<Route (?:caseSensitive )?path="([^"]+)"/g)]
     .map((m) => m[1])
     .filter((p) => !p.includes(":") && !p.includes("*"));
 

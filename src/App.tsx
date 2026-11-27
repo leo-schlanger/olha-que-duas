@@ -109,38 +109,38 @@ const App = () => (
       <ErrorBoundary>
         <Suspense fallback={<PageLoader />}>
           <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/servicos" element={<Servicos />} />
-            <Route path="/noticias" element={<Blog />} />
-            <Route path="/noticias/:slug" element={<BlogPost />} />
-            <Route path="/programas" element={<Exclusivo />} />
-            <Route path="/programas/:programSlug" element={<ExclusivoPrograma />} />
-            <Route path="/programas/:programSlug/:postSlug" element={<ExclusivoPost />} />
+            <Route caseSensitive path="/" element={<Index />} />
+            <Route caseSensitive path="/servicos" element={<Servicos />} />
+            <Route caseSensitive path="/noticias" element={<Blog />} />
+            <Route caseSensitive path="/noticias/:slug" element={<BlogPost />} />
+            <Route caseSensitive path="/programas" element={<Exclusivo />} />
+            <Route caseSensitive path="/programas/:programSlug" element={<ExclusivoPrograma />} />
+            <Route caseSensitive path="/programas/:programSlug/:postSlug" element={<ExclusivoPost />} />
             {/* Old addresses (Vercel answers 301 first; these cover in-app links) */}
             <Route path="/exclusivo/*" element={<LegacyProgramasRedirect />} />
-            <Route path="/viagens" element={<Navigate to="/" replace />} />
-            <Route path="/loja" element={<Navigate to="/" replace />} />
-            <Route path="/galeria" element={<Gallery />} />
-            <Route path="/galeria/:slug" element={<GalleryAlbum />} />
+            <Route caseSensitive path="/viagens" element={<Navigate to="/" replace />} />
+            <Route caseSensitive path="/loja" element={<Navigate to="/" replace />} />
+            <Route caseSensitive path="/galeria" element={<Gallery />} />
+            <Route caseSensitive path="/galeria/:slug" element={<GalleryAlbum />} />
             {/* Histórias em episódios — em standby temporário
-            <Route path="/historias" element={<Stories />} />
-            <Route path="/historias/:storySlug" element={<StoryDetail />} />
-            <Route path="/historias/:storySlug/:episodeNumber" element={<StoryEpisode />} />
+            <Route caseSensitive path="/historias" element={<Stories />} />
+            <Route caseSensitive path="/historias/:storySlug" element={<StoryDetail />} />
+            <Route caseSensitive path="/historias/:storySlug/:episodeNumber" element={<StoryEpisode />} />
             */}
-            <Route path="/kids" element={<Kids />} />
-            <Route path="/kids/historias" element={<KidsStories />} />
-            {/* <Route path="/kids/karaoke" element={<KidsKaraoke />} /> — standby until embed works */}
-            <Route path="/kids/jogos" element={<KidsGames />} />
-            <Route path="/kids/jogos/quiz" element={<KidsQuiz />} />
-            <Route path="/kids/jogos/memoria" element={<KidsMemory />} />
-            <Route path="/kids/jogos/pacman" element={<KidsPacman />} />
-            <Route path="/kids/jogos/snake" element={<KidsSnake />} />
-            <Route path="/newsletter" element={<Newsletter />} />
-            <Route path="/privacidade" element={<PrivacyPolicy />} />
-            <Route path="/termos" element={<TermsOfService />} />
-            <Route path="/auditoria-gratuita" element={<Auditoria />} />
-            <Route path="/faq" element={<FAQ />} />
-            <Route path="/rockinrio" element={<RockInRio />} />
+            <Route caseSensitive path="/kids" element={<Kids />} />
+            <Route caseSensitive path="/kids/historias" element={<KidsStories />} />
+            {/* <Route caseSensitive path="/kids/karaoke" element={<KidsKaraoke />} /> — standby until embed works */}
+            <Route caseSensitive path="/kids/jogos" element={<KidsGames />} />
+            <Route caseSensitive path="/kids/jogos/quiz" element={<KidsQuiz />} />
+            <Route caseSensitive path="/kids/jogos/memoria" element={<KidsMemory />} />
+            <Route caseSensitive path="/kids/jogos/pacman" element={<KidsPacman />} />
+            <Route caseSensitive path="/kids/jogos/snake" element={<KidsSnake />} />
+            <Route caseSensitive path="/newsletter" element={<Newsletter />} />
+            <Route caseSensitive path="/privacidade" element={<PrivacyPolicy />} />
+            <Route caseSensitive path="/termos" element={<TermsOfService />} />
+            <Route caseSensitive path="/auditoria-gratuita" element={<Auditoria />} />
+            <Route caseSensitive path="/faq" element={<FAQ />} />
+            <Route caseSensitive path="/rockinrio" element={<RockInRio />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

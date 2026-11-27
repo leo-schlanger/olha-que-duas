@@ -11,7 +11,7 @@ import { notFoundShell } from "./notFoundShell";
 
 const root = resolve(__dirname, "../..");
 const app = readFileSync(resolve(root, "src/App.tsx"), "utf8").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
-const routes = [...app.matchAll(/<Route path="([^"]+)" element=\{<(\w+)/g)].map(([, path, el]) => ({ path, el }));
+const routes = [...app.matchAll(/<Route (?:caseSensitive )?path="([^"]+)" element=\{<(\w+)/g)].map(([, path, el]) => ({ path, el }));
 const spaRewrites = vercel.rewrites.filter((r) => !r.source.includes("sitemap"));
 const shape = (p: string) => p.replace(/:\w+/g, ":x");
 const matches = (pattern: string, path: string) => pathToRegexp(pattern).test(path);
