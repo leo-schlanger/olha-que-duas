@@ -11,7 +11,9 @@ export const config = {
     '/:moved([Gg][Aa][Ll][Ee][Rr][Ii][Aa])/:path*',
     '/:gone([Ll][Oo][Jj][Aa])', '/:gone([Ll][Oo][Jj][Aa])/:path*',
     '/:gone([Vv][Ii][Aa][Gg][Ee][Nn][Ss])', '/:gone([Vv][Ii][Aa][Gg][Ee][Nn][Ss])/:path*',
-    '/kids', '/kids/:path*', '/auditoria-gratuita', '/rockinrio'],
+    '/kids', '/kids/:path*', '/auditoria-gratuita', '/rockinrio',
+    // Trailing slash and /index.html get one 301 here too (Search Console, 27/11/2026).
+    '/index.html'],
 };
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || '';
@@ -277,6 +279,7 @@ async function handle(request: Request): Promise<Response | undefined> {
   // Old addresses: Loja, Viagens, /exclusivo (incl. Vinagre's program and the 8 legacy slugs).
   const target = legacyRedirect(path, url.search);
   if (target) return moved(target);
+  if (path === '/index.html') return moved(`/${url.search}`);
   // One canonical form: /servicos/ -> /servicos (qa r4).
   if (path.length > 1 && path.endsWith('/')) return moved(`${path.replace(/\/+$/, '')}${url.search}`);
 

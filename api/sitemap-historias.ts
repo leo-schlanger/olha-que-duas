@@ -9,6 +9,9 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
  */
 
 const SITE = 'https://www.olhaqueduas.com';
+// Stories are on standby (routes commented out in src/App.tsx, so /historias is a 404):
+// an empty urlset until they come back (Search Console, 27/11/2026). Set to false with the routes.
+export const STORIES_STANDBY = true;
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || '';
 
@@ -47,6 +50,11 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
   const live = `or=(published_at.is.null,published_at.lte.${new Date().toISOString()})`;
 
   try {
+    if (STORIES_STANDBY) {
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, s-maxage=3600');
+      return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n');
+    }
     const [stories, episodes] = await Promise.all([
       query<StoryRow>(
         'stories',

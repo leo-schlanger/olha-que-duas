@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { imagetools } from "vite-imagetools";
 import { siteConfig } from "./src/config/site";
+import { notFoundShell } from "./src/lib/notFoundShell";
 import { heroPreloadScript, regularHrefFromFiles, seasonalSrcSetFromFiles } from "./src/lib/heroPreload";
 
 /** Preloads the home hero photo (the LCP) from index.html; see src/lib/heroPreload.ts. */
@@ -29,6 +30,20 @@ function heroPreloadPlugin(): Plugin {
   };
 }
 
+/** dist/404.html for paths outside the SPA routes (src/lib/notFoundShell.ts). */
+function notFoundPagePlugin(): Plugin {
+  return {
+    name: "oqd-404-page",
+    apply: "build",
+    enforce: "post",
+    generateBundle(_options, bundle) {
+      const index = bundle["index.html"];
+      if (!index || index.type !== "asset") throw new Error("404.html: index.html not in the bundle");
+      this.emitFile({ type: "asset", fileName: "404.html", source: notFoundShell(String(index.source)) });
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
   server: {
@@ -41,6 +56,7 @@ export default defineConfig(() => ({
   plugins: [
     react(),
     heroPreloadPlugin(),
+    notFoundPagePlugin(),
     imagetools({
       defaultDirectives: (url) => {
         if (url.searchParams.has('webp')) {

@@ -24,6 +24,26 @@
     { "source": "/sitemap-exclusivo.xml", "destination": "/api/sitemap?t=exclusivo" },
     { "source": "/sitemap-google-news.xml", "destination": "/api/sitemap?t=news" },
     { "source": "/sitemap-historias.xml", "destination": "/api/sitemap-historias" },
-    { "source": "/((?!api/).*)", "destination": "/" }
+    { "source": "/servicos", "destination": "/" },
+    { "source": "/noticias", "destination": "/" },
+    { "source": "/noticias/:slug", "destination": "/" },
+    { "source": "/programas", "destination": "/" },
+    { "source": "/programas/:programSlug", "destination": "/" },
+    { "source": "/programas/:programSlug/:postSlug", "destination": "/" },
+    { "source": "/galeria", "destination": "/" },
+    { "source": "/galeria/:slug", "destination": "/" },
+    { "source": "/kids", "destination": "/" },
+    { "source": "/kids/historias", "destination": "/" },
+    { "source": "/kids/jogos", "destination": "/" },
+    { "source": "/kids/jogos/quiz", "destination": "/" },
+    { "source": "/kids/jogos/memoria", "destination": "/" },
+    { "source": "/kids/jogos/pacman", "destination": "/" },
+    { "source": "/kids/jogos/snake", "destination": "/" },
+    { "source": "/newsletter", "destination": "/" },
+    { "source": "/privacidade", "destination": "/" },
+    { "source": "/termos", "destination": "/" },
+    { "source": "/auditoria-gratuita", "destination": "/" },
+    { "source": "/faq", "destination": "/" },
+    { "source": "/rockinrio", "destination": "/" }
   ]
 }
