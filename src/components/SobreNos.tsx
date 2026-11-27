@@ -125,7 +125,7 @@ const SobreNos = () => (
         <div className="min-w-0 lg:col-span-5">
           <PresentationVideo />
           <h3 className="mt-8 text-sm font-bold uppercase tracking-widest text-muted-foreground">Quem caminha connosco</h3>
-          <ul className="mt-4 flex flex-wrap gap-3">
+          <ul className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-8 lg:grid-cols-4">
             {siteConfig.partners.map((partner) => {
               const logo = (
                 <img
@@ -134,12 +134,12 @@ const SobreNos = () => (
                   width={64}
                   height={64}
                   loading="lazy"
-                  className="h-16 w-16 rounded-lg object-contain"
+                  className="block aspect-square h-auto w-full rounded-lg object-contain"
                 />
               );
               const box = "block rounded-xl bg-white p-1 shadow-sm ring-1 ring-black/5";
               return (
-                <li key={partner.name}>
+                <li key={partner.name} className="min-w-0">
                   {partner.url && partner.url !== "#" ? (
                     <a href={partner.url} target="_blank" rel="noopener noreferrer" title={partner.name} className={`${box} transition-transform hover:scale-105`}>
                       {logo}
