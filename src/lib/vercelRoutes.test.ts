@@ -3,9 +3,9 @@
 import { readFileSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { pathToRegexp } from "path-to-regexp";
-import { config, legacyRedirect } from "../../middleware";
+import middleware, { config, legacyRedirect } from "../../middleware";
 import vercel from "../../vercel.json";
 import { notFoundShell } from "./notFoundShell";
 
@@ -89,6 +89,28 @@ describe("internal links point to something that answers", () => {
     const dead = [...links].filter(([p]) => !answers(p)).map(([p, f]) => `${p} (${f})`);
     expect(dead).toEqual([]);
   });
+});
+
+describe("slugs that cannot exist: 404 to search engines, without asking the database", () => {
+  const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+  const bad = ["x", "a_b", "-abc", "abc-", "%C3%A7a", "a".repeat(141)];
+  const families = ["/galeria/S", "/programas/S", "/programas/mente-aberta/S", "/programas/S/abc", "/noticias/S"];
+  for (const fam of families) {
+    it(fam, async () => {
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("no network in tests"));
+      try {
+        for (const slug of bad) {
+          if (fam.startsWith("/noticias") && (slug === "abc-" || slug === "x")) continue; // NEWS_SLUG_REGEX: 96 real slugs end in "-"
+          if (fam.startsWith("/programas") && slug.includes("%")) continue; // first a 301 to the lower-case form
+          const res = await middleware(new Request(`https://www.olhaqueduas.com${fam.replace("S", slug)}`, { headers: { "user-agent": GOOGLEBOT } }));
+          expect(res?.status, `${fam} ${slug.slice(0, 12)}`).toBe(404);
+        }
+        expect(fetchSpy).not.toHaveBeenCalled();
+      } finally {
+        fetchSpy.mockRestore();
+      }
+    });
+  }
 });
 
 describe("stories on standby", () => {

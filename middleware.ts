@@ -327,7 +327,8 @@ async function handle(request: Request): Promise<Response | undefined> {
   const galleryMatch = path.match(/^\/galeria\/([^/]+)$/);
   if (galleryMatch) {
     const slug = galleryMatch[1];
-    if (!SLUG_REGEX.test(slug) || slug.length > 100) return;
+    // No real slug fails these checks (all 9/10/56/15 387 slugs checked, 27/11/2026): a 404, not the SPA's 200.
+    if (!SLUG_REGEX.test(slug) || slug.length > 100) return notFound(`https://www.olhaqueduas.com${path}`, '/galeria', 'Ver a Galeria');
     try {
       const albums = await fetchSupabase('gallery_albums', `slug=eq.${encodeURIComponent(slug)}&is_published=eq.true`);
       if (Array.isArray(albums) && albums.length === 0) return notFound(`https://www.olhaqueduas.com${path}`, '/galeria', 'Ver a Galeria');
@@ -372,7 +373,7 @@ async function handle(request: Request): Promise<Response | undefined> {
   if (postMatch) {
     const programSlug = postMatch[1];
     const postSlug = postMatch[2];
-    if (!SLUG_REGEX.test(programSlug) || !SLUG_REGEX.test(postSlug) || postSlug.length > 140) return;
+    if (!SLUG_REGEX.test(programSlug) || !SLUG_REGEX.test(postSlug) || programSlug.length > 140 || postSlug.length > 140) return notFound(`https://www.olhaqueduas.com${path}`);
     try {
       const rows = await fetchSupabase(
         'vinagre_posts',
@@ -458,7 +459,7 @@ async function handle(request: Request): Promise<Response | undefined> {
   const programMatch = path.match(/^\/programas\/([^/]+)$/);
   if (programMatch) {
     const slug = programMatch[1];
-    if (!SLUG_REGEX.test(slug) || slug.length > 140) return;
+    if (!SLUG_REGEX.test(slug) || slug.length > 140) return notFound(`https://www.olhaqueduas.com${path}`);
     try {
       const programs = await fetchSupabase(
         'exclusive_programs',
@@ -525,7 +526,7 @@ async function handle(request: Request): Promise<Response | undefined> {
   if (newsMatch) {
     const slug = newsMatch[1];
     // News slugs: 96 end in '-' (cut by the cron) and 3 are 106-107 chars long (21/11/2026).
-    if (!NEWS_SLUG_REGEX.test(slug) || slug.length > 140) return;
+    if (!NEWS_SLUG_REGEX.test(slug) || slug.length > 140) return notFound(`https://www.olhaqueduas.com${path}`, '/noticias', 'Ver as Notícias');
     try {
       const posts = await fetchSupabase('blog_posts', `slug=eq.${encodeURIComponent(slug)}&is_published=eq.true`);
       if (Array.isArray(posts) && posts.length === 0) return notFound(`https://www.olhaqueduas.com${path}`, '/noticias', 'Ver as Notícias');
