@@ -6,12 +6,15 @@
 const KEY = "oqd:contact-subject";
 
 export function rememberContactSubject(subject: string): void {
+  // A mounted form takes it now (and cancels the event); only otherwise keep it for the
+  // next mount, so it does not leak into a later, unrelated form.
+  const event = new CustomEvent("select-contact-subject", { detail: subject, cancelable: true });
+  if (!window.dispatchEvent(event)) return;
   try {
     sessionStorage.setItem(KEY, subject);
   } catch {
-    // storage blocked: the event below still covers a mounted form
+    // storage blocked
   }
-  window.dispatchEvent(new CustomEvent("select-contact-subject", { detail: subject }));
 }
 
 /** ?assunto= first, then a subject remembered by a link; read once. */

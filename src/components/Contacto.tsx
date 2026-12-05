@@ -88,6 +88,7 @@ const Contacto = ({ variant = "home" }: { variant?: "home" | "servicos" }) => {
     const handleSelectSubject = (e: Event) => {
       const subject = (e as CustomEvent<string>).detail;
       if (subject) {
+        e.preventDefault(); // taken here: rememberContactSubject() does not keep it
         setFormData((prev) => ({ ...prev, assunto: subject }));
       }
     };
