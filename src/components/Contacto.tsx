@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { takeContactSubject } from "@/lib/contactSubject";
 import {
   Select,
   SelectContent,
@@ -79,8 +80,7 @@ const Contacto = ({ variant = "home" }: { variant?: "home" | "servicos" }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const assuntoParam = params.get("assunto");
+    const assuntoParam = takeContactSubject(window.location.search);
     if (assuntoParam) {
       setFormData((prev) => ({ ...prev, assunto: assuntoParam }));
     }

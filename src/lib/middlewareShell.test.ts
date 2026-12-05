@@ -33,7 +33,7 @@ describe("search engines get the SPA shell with the route head", () => {
     expect(out).toContain('<link rel="canonical" href="https://www.olhaqueduas.com/servicos" />');
     expect(out).toContain('<meta property="og:url" content="https://www.olhaqueduas.com/servicos" />');
     expect(out).toContain('<meta name="description" content="Consultoria de comunicação para o seu negócio." />');
-    expect(out).not.toContain('<link rel="canonical" href="https://www.olhaqueduas.com" />');
+    expect(out).not.toContain('<link rel="canonical" href="https://www.olhaqueduas.com/" />');
     expect(out.match(/<title>/g)).toHaveLength(1);
     expect(out).toContain('<div id="root">'); // same SPA, same content
   });

@@ -66,6 +66,7 @@ describe("internal links point to something that answers", () => {
     .split("\n")
     .filter((f) => /\.(tsx?|jsx?)$/.test(f) && !/\.test\./.test(f) && !f.includes("__tests__"));
   const links = new Map<string, string>();
+  const raws: [string, string][] = [];
   for (const f of tracked) {
     // Stories pages are unreachable while on standby (their routes are commented out).
     if (!routes.some((r) => r.path.startsWith("/historias")) && /src\/pages\/Stor(y|ies)/.test(f)) continue;
@@ -75,6 +76,7 @@ describe("internal links point to something that answers", () => {
       if (raw.startsWith("//") || /^\/\$\{[^}]*\}$/.test(raw)) continue; // `/${link.href}` = "#anchor"
       const path = raw.replace(/\$\{[^}]*\}/g, "x").split(/[?#]/)[0] || "/";
       if (!links.has(path)) links.set(path, f);
+      raws.push([raw, f]);
     }
   }
   const publicFile = (p: string) => existsSync(resolve(root, "public", decodeURIComponent(p.slice(1))));
@@ -88,6 +90,18 @@ describe("internal links point to something that answers", () => {
   it("each one is a route, a public file, the API or a 301", () => {
     const dead = [...links].filter(([p]) => !answers(p)).map(([p, f]) => `${p} (${f})`);
     expect(dead).toEqual([]);
+  });
+
+  // Search Console (05/12/2026): links go to the final, canonical URL. A 301, a trailing
+  // slash or a ?query is a «page with redirect» or an «alternate page with canonical».
+  it("each one is final: no 301, no trailing slash, no ?query", () => {
+    const notFinal = raws
+      .filter(([raw]) => {
+        const path = raw.replace(/\$\{[^}]*\}/g, "x").split("#")[0];
+        return path.includes("?") || (path.length > 1 && path.endsWith("/")) || legacyRedirect(path) !== null;
+      })
+      .map(([raw, f]) => `${raw} (${f})`);
+    expect(notFinal).toEqual([]);
   });
 });
 

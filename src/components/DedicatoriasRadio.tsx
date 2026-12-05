@@ -1,3 +1,5 @@
+import { rememberContactSubject } from "@/lib/contactSubject";
+
 /**
  * Dedicatórias (home band, 20/11/2026): title, one line, the four kinds and one
  * CTA that opens the contact form with «dedicatorias» already chosen.
@@ -11,7 +13,7 @@ const kinds = [
 
 const DedicatoriasRadio = () => {
   const openContactForm = () => {
-    window.dispatchEvent(new CustomEvent("select-contact-subject", { detail: "dedicatorias" }));
+    rememberContactSubject("dedicatorias");
   };
 
   return (
@@ -37,7 +39,7 @@ const DedicatoriasRadio = () => {
               ))}
             </ul>
             <a
-              href="/?assunto=dedicatorias#contacto"
+              href="/#contacto"
               onClick={openContactForm}
               className="mt-7 inline-flex h-[52px] items-center justify-center rounded-full bg-amarelo px-7 text-lg font-bold text-[#2b1a12] transition-colors hover:bg-amarelo-soft"
             >

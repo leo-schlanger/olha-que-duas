@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { rememberContactSubject } from "@/lib/contactSubject";
 import {
   Mic,
   Heart,
@@ -347,7 +348,8 @@ export default function KidsDedicatoriasSection() {
                     className="h-14 px-7 text-sm sm:text-base font-extrabold rounded-full bg-white hover:bg-pink-50 text-pink-600 shadow-[0_8px_0_rgba(202,138,4,0.45)] hover:shadow-[0_5px_0_rgba(202,138,4,0.45)] hover:translate-y-0.5 transition-all border-4 border-pink-300"
                   >
                     <Link
-                      to="/?assunto=dedicatorias-kids#contacto"
+                      to="/#contacto"
+                      onClick={() => rememberContactSubject("dedicatorias-kids")}
                       className="inline-flex items-center justify-center gap-2"
                     >
                       <Send className="w-4 h-4" />

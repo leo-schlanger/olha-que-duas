@@ -34,6 +34,9 @@ const DEFAULT_CONFIG = {
   twitterCard: 'summary_large_image' as const,
 };
 
+// The home with its slash: same form as the sitemap and the raw index.html (Search Console, 05/12/2026).
+export const HOME_URL = `${DEFAULT_CONFIG.baseUrl}/`;
+
 function updateMetaTag(property: string, content: string, isProperty = true) {
   const attribute = isProperty ? 'property' : 'name';
   let element = document.querySelector(`meta[${attribute}="${property}"]`);
@@ -118,7 +121,7 @@ export function useMetaTags(config: MetaTagsConfig) {
     const fullDescription = metaDescription(description || DEFAULT_CONFIG.defaultDescription);
     const fullImage = image || DEFAULT_CONFIG.defaultImage;
     const fullImageAlt = imageAlt || DEFAULT_CONFIG.defaultImageAlt;
-    const fullUrl = url || DEFAULT_CONFIG.baseUrl;
+    const fullUrl = url || HOME_URL;
 
     // Update document title
     document.title = fullTitle;
@@ -196,11 +199,11 @@ export function useMetaTags(config: MetaTagsConfig) {
     return () => {
       document.title = DEFAULT_CONFIG.defaultTitle;
       updateMetaTag('description', DEFAULT_CONFIG.defaultDescription, false);
-      updateLinkTag('canonical', DEFAULT_CONFIG.baseUrl);
+      updateLinkTag('canonical', HOME_URL);
       updateMetaTag('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', false);
       updateMetaTag('googlebot', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', false);
       updateMetaTag('og:type', 'website');
-      updateMetaTag('og:url', DEFAULT_CONFIG.baseUrl);
+      updateMetaTag('og:url', HOME_URL);
       updateMetaTag('og:title', DEFAULT_CONFIG.defaultTitle);
       updateMetaTag('og:description', DEFAULT_CONFIG.defaultDescription);
       updateMetaTag('og:image', DEFAULT_CONFIG.defaultImage);
@@ -208,7 +211,7 @@ export function useMetaTags(config: MetaTagsConfig) {
       updateMetaTag('og:image:width', '1200');
       updateMetaTag('og:image:height', '630');
       updateMetaTag('og:image:alt', DEFAULT_CONFIG.defaultImageAlt);
-      updateMetaTag('twitter:url', DEFAULT_CONFIG.baseUrl, false);
+      updateMetaTag('twitter:url', HOME_URL, false);
       updateMetaTag('twitter:title', DEFAULT_CONFIG.defaultTitle, false);
       updateMetaTag('twitter:description', DEFAULT_CONFIG.defaultDescription, false);
       updateMetaTag('twitter:image', DEFAULT_CONFIG.defaultImage, false);

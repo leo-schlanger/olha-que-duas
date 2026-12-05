@@ -257,3 +257,25 @@ function STATIC_LASTMODS_MAX(hubs: string[]): string {
   const src = readFileSync(resolve(root, "api/sitemap.ts"), "utf8");
   return [...src.matchAll(/lastmod: '(\d{4}-\d{2}-\d{2})'/g)].map((m) => m[1]).concat(hubs).sort().pop()!;
 }
+
+// Search Console (05/12/2026): every sitemap URL is its own canonical, in the same form
+// (host, slash) that a crawler gets in the raw HTML. "/" is index.html itself.
+describe("sitemap-site: each URL answers 200 with a canonical equal to itself", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("[]")));
+  const { default: handler } = await import("../../api/sitemap");
+  let body = "";
+  const res = { setHeader: () => res, status: () => res, send: (b: string) => { body = b; return res; } };
+  await handler({ query: { t: "site" } } as never, res as never);
+  vi.unstubAllGlobals();
+  const locs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+  it("has the fixed pages", () => expect(locs.length).toBeGreaterThan(15));
+
+  it.each(locs)("%s", async (loc) => {
+    const path = new URL(loc).pathname;
+    const html = path === "/" ? shell : (await crawl(path, [])).text;
+    if (path !== "/") expect((await crawl(path, [])).res?.status ?? 200).toBe(200);
+    const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => m[1]);
+    expect(canonicals).toEqual([loc]);
+  });
+});
