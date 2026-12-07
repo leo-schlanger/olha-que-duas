@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sitemapPagePath } from './sitemapUrl';
+import { sitemapPagePath } from './sitemapUrl.mjs';
 
 /**
  * Sitemap das histórias e episódios.

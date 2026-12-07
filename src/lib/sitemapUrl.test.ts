@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterSitemapEntries, sitemapPagePath } from "../../api/sitemapUrl";
+import { filterSitemapEntries, sitemapPagePath } from "../../api/sitemapUrl.mjs";
 
 // Search Console (07/12/2026): the sitemap may only list the final canonical URL.
 const KEEP = [

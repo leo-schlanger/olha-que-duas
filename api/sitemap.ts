@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { filterSitemapEntries, sitemapPagePath } from './sitemapUrl';
+import { filterSitemapEntries, sitemapPagePath } from './sitemapUrl.mjs';
 
 // Same rule as src/lib/programRadio.ts (eventKeepsProgram), inlined: Vercel functions can't
 // import extension-less ESM from src/ (the import crashed the function, 20/11/2026).
