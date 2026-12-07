@@ -32,4 +32,8 @@ describe("contact subject without ?assunto= in internal links", () => {
     rememberContactSubject("dedicatorias");
     expect(takeContactSubject("?assunto=redes")).toBe("redes");
   });
+
+  it("#assunto= after the 301 still wins", () => {
+    expect(takeContactSubject("", "#assunto=redes")).toBe("redes");
+  });
 });

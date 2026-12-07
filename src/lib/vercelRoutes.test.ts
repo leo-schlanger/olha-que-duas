@@ -103,6 +103,11 @@ describe("internal links point to something that answers", () => {
       .map(([raw, f]) => `${raw} (${f})`);
     expect(notFinal).toEqual([]);
   });
+
+  it("does not write ?tipo= or ?assunto= (useSearchParams makes an alternate URL)", () => {
+    const hits = tracked.filter((f) => /useSearchParams|setSearchParams/.test(readFileSync(resolve(root, f), "utf8")));
+    expect(hits).toEqual([]);
+  });
 });
 
 describe("slugs that cannot exist: 404 to search engines, without asking the database", () => {

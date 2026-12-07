@@ -1,7 +1,7 @@
 /**
  * Subject preselected in the home contact form. Internal links go to "/#contacto"
  * (no ?assunto=, which Google lists as an alternate of the home; Search Console,
- * 05/12/2026) and remember the subject here; ?assunto= still works for old links.
+ * 05/12/2026). Old ?assunto= links 301 to #assunto= (07/12/2026); both still work.
  */
 const KEY = "oqd:contact-subject";
 
@@ -17,9 +17,10 @@ export function rememberContactSubject(subject: string): void {
   }
 }
 
-/** ?assunto= first, then a subject remembered by a link; read once. */
-export function takeContactSubject(search: string): string | null {
+/** ?assunto= or #assunto= first, then a subject remembered by a link; read once. */
+export function takeContactSubject(search: string, hash = ""): string | null {
   const fromQuery = new URLSearchParams(search).get("assunto");
+  const fromHash = new URLSearchParams(hash.replace(/^#/, "")).get("assunto");
   let stored: string | null = null;
   try {
     stored = sessionStorage.getItem(KEY);
@@ -27,5 +28,5 @@ export function takeContactSubject(search: string): string | null {
   } catch {
     // storage blocked
   }
-  return fromQuery || stored;
+  return fromQuery || fromHash || stored;
 }

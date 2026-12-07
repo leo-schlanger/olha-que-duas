@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pathToRegexp } from "path-to-regexp";
-import middleware, { config, legacyRedirect } from "../../middleware";
+import middleware, { config, legacyRedirect, requestDestination } from "../../middleware";
 import vercel from "../../vercel.json";
 
 // 20/11/2026: «Especiais» (/exclusivo) became «Programas» (/programas); Loja and Viagens left.
@@ -76,5 +76,57 @@ describe("one hop, any case (qa 20/11)", () => {
     expect(legacyRedirect("/exclusivo/capa.jpg")).toBeNull();
     expect(legacyRedirect("/programas/mente-aberta")).toBeNull();
     expect(legacyRedirect("/lojas-do-centro")).toBeNull();
+  });
+});
+
+describe("query duplicates are one 301 to the canonical (Search Console, 07/12/2026)", () => {
+  const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+
+  it.each([
+    ["/programas?tipo=ler", "/programas#tipo=ler"],
+    ["/programas?tipo=radio", "/programas#tipo=radio"],
+    ["/programas?tipo=nope", "/programas"],
+    ["/Programas/?tipo=ler", "/programas#tipo=ler"],
+    ["/servicos?assunto=redes", "/servicos#assunto=redes"],
+    ["/?assunto=dedicatorias", "/#assunto=dedicatorias"],
+    ["/?assunto=dedicatorias-kids", "/#assunto=dedicatorias-kids"],
+    ["/servicos?assunto=REDES", "/servicos"],
+    ["/index.html?assunto=redes", "/#assunto=redes"],
+    ["/exclusivo/mente-aberta?assunto=radio", "/programas/mente-aberta#assunto=radio"],
+    ["/programas?utm_source=ig", null],
+    ["/programas?tipo=ler&utm_source=ig", "/programas?utm_source=ig#tipo=ler"],
+  ])("%s -> %s", (from, to) => {
+    const q = from.indexOf("?");
+    const path = q === -1 ? from : from.slice(0, q);
+    const search = q === -1 ? "" : from.slice(q);
+    expect(requestDestination(path, search)).toBe(to);
+  });
+
+  it.each(["/", "/programas?tipo=ler", "/?assunto=dedicatorias"])("the matcher sends %s", (raw) => {
+    const path = raw.split("?")[0] || "/";
+    expect(config.matcher.some((m) => pathToRegexp(m).test(path))).toBe(true);
+  });
+
+  it("the home matcher is not a catch-all", () => {
+    expect(pathToRegexp("/").test("/programas")).toBe(false);
+  });
+
+  it.each([
+    ["/?assunto=dedicatorias", "https://www.olhaqueduas.com/#assunto=dedicatorias"],
+    ["/programas?tipo=ler", "https://www.olhaqueduas.com/programas#tipo=ler"],
+    ["/Programas/?tipo=radio", "https://www.olhaqueduas.com/programas#tipo=radio"],
+  ])("Googlebot %s is one 301, not a 200 with another canonical", async (from, location) => {
+    const res = await hit(from, GOOGLEBOT);
+    expect(res?.status).toBe(301);
+    expect(res?.headers.get("Location")).toBe(location);
+  });
+
+  it("a campaign query on a canonical path is not redirected", async () => {
+    expect(await hit("/programas?utm_source=ig")).toBeUndefined();
+  });
+
+  it("the home without a query is not redirected", async () => {
+    expect(await hit("/")).toBeUndefined();
+    expect(await hit("/", GOOGLEBOT)).toBeUndefined();
   });
 });

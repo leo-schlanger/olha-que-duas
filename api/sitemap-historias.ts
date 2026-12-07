@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { sitemapPagePath } from './sitemapUrl';
 
 /**
  * Sitemap das histórias e episódios.
@@ -68,21 +69,17 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
 
     const today = new Date().toISOString();
 
+    const page = (path: string, lastmod: string, priority: string) => {
+      const loc = sitemapPagePath(path);
+      return loc ? urlEntry(`${SITE}${loc}`, lastmod, priority) : '';
+    };
     const entries = [
-      urlEntry(`${SITE}/historias`, today, '0.9'),
-      ...stories.map((s) =>
-        urlEntry(`${SITE}/historias/${s.slug}`, s.updated_at, '0.8')
-      ),
+      page('/historias', today, '0.9'),
+      ...stories.map((s) => page(`/historias/${s.slug}`, s.updated_at, '0.8')),
       ...episodes
         .filter((e) => e.stories?.slug)
-        .map((e) =>
-          urlEntry(
-            `${SITE}/historias/${e.stories!.slug}/${e.number}`,
-            e.updated_at,
-            '0.7'
-          )
-        ),
-    ];
+        .map((e) => page(`/historias/${e.stories!.slug}/${e.number}`, e.updated_at, '0.7')),
+    ].filter(Boolean);
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

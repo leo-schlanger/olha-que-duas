@@ -1,6 +1,6 @@
 import { routeMeta } from "@/lib/routeMeta";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { filterPrograms, HubChips, ProgramBadges, TodayOnRadio, type HubFilter } from "@/components/exclusivo/hubBits";
 import { Loader2 } from "lucide-react";
 import Header from "@/components/Header";
@@ -19,6 +19,14 @@ import { exclusivoProgramPath } from "@/lib/exclusivoPaths";
 import { EXCLUSIVO_HUB } from "@/types/exclusivo";
 
 const HUB_IMAGE = "https://www.olhaqueduas.com/exclusivo/curtas-biografias-og.jpg";
+
+function tipoFromLocation(): HubFilter {
+  if (typeof window === "undefined") return "todos";
+  const q = new URLSearchParams(window.location.search).get("tipo");
+  const h = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("tipo");
+  const tipo = q || h;
+  return tipo === "ler" || tipo === "radio" ? tipo : "todos";
+}
 
 export default function Exclusivo() {
   const { data: programs, isLoading, isError } = useExclusivePrograms();
@@ -57,14 +65,9 @@ export default function Exclusivo() {
 
   const recent = latest?.slice(1, 7) ?? [];
   const loadingAny = isLoading || latestQuery.isLoading;
-  // ?tipo=ler|radio only for sharing; the canonical stays /programas.
-  const [params, setParams] = useSearchParams();
-  const tipo = params.get("tipo");
-  const [filter, setFilterState] = useState<HubFilter>(tipo === "ler" || tipo === "radio" ? tipo : "todos");
-  const setFilter = (f: HubFilter) => {
-    setFilterState(f);
-    setParams(f === "todos" ? {} : { tipo: f }, { replace: true });
-  };
+  // Filter stays in state. ?tipo= used to rewrite the URL and Google listed it as an
+  // alternate of /programas (Search Console, 07/12/2026). Old links 301 to #tipo=.
+  const [filter, setFilter] = useState<HubFilter>(tipoFromLocation);
   const lastByProgram = new Map<string, string>();
   for (const post of latest ?? []) {
     const slug = post.program?.slug;

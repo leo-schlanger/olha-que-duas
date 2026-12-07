@@ -4,7 +4,7 @@ import { MOVED_ALBUMS, ROUTE_META, routeMeta } from './src/lib/routeMeta';
 import { EVENT_SELECT, eventKeepsProgram } from './src/lib/programRadio';
 import { pieceArticleJsonLd, pieceAuthor, pieceBreadcrumbJsonLd, type PieceLd } from './src/lib/pieceJsonLd';
 export const config = {
-  matcher: ['/servicos', '/faq', '/newsletter', '/privacidade', '/termos', '/galeria', '/galeria/:path*', '/noticias', '/noticias/:path*', '/programas', '/programas/:path*', '/exclusivo', '/exclusivo/:path*',
+  matcher: ['/', '/servicos', '/faq', '/newsletter', '/privacidade', '/termos', '/galeria', '/galeria/:path*', '/noticias', '/noticias/:path*', '/programas', '/programas/:path*', '/exclusivo', '/exclusivo/:path*',
     // Any case (/Exclusivo/Mente-Aberta): vercel.json rules are case-sensitive.
     '/:legacy([Ee][Xx][Cc][Ll][Uu][Ss][Ii][Vv][Oo])', '/:legacy([Ee][Xx][Cc][Ll][Uu][Ss][Ii][Vv][Oo])/:path*',
     // Loja and Viagens left on 2026-11-20: any case, with or without the final slash.
@@ -45,6 +45,31 @@ const SITE = 'https://www.olhaqueduas.com';
 
 function moved(location: string): Response {
   return new Response(null, { status: 301, headers: { Location: `${SITE}${location}`, 'Cache-Control': 's-maxage=86400' } });
+}
+
+/**
+ * One hop to the final address. ?assunto= and ?tipo= are not a second page
+ * (Search Console «alternate with canonical», 07/12/2026): they move to the hash.
+ * Other queries (utm, …) stay, so analytics still sees them.
+ */
+export function requestDestination(path: string, search: string): string | null {
+  let dest = legacyRedirect(path, '') ?? path;
+  if (path === '/index.html') dest = '/';
+  dest = caseFolded(dest.length > 1 ? dest.replace(/\/+$/, '') : dest);
+
+  const raw = search.startsWith('?') ? search.slice(1) : search;
+  const params = new URLSearchParams(raw);
+  const assunto = params.get('assunto');
+  const tipo = params.get('tipo');
+  const assuntoOk = !!assunto && /^[a-z0-9-]{1,40}$/.test(assunto);
+  const tipoOk = dest === '/programas' && (tipo === 'ler' || tipo === 'radio');
+  params.delete('assunto');
+  params.delete('tipo');
+  const qs = params.toString();
+  const hash = assuntoOk ? `#assunto=${assunto}` : tipoOk ? `#tipo=${tipo}` : '';
+  const next = `${dest}${qs ? `?${qs}` : ''}${hash}`;
+  const current = `${path}${search.startsWith('?') || search === '' ? search : `?${search}`}`;
+  return next === current ? null : next;
 }
 
 /** 301 target for an old address (/loja, /viagens, /exclusivo/...), or null. */
@@ -294,15 +319,13 @@ async function handle(request: Request): Promise<Response | undefined> {
   const url = new URL(request.url);
   const path = url.pathname;
 
-  // Old addresses: Loja, Viagens, /exclusivo (incl. Vinagre's program and the 8 legacy slugs).
-  const target = legacyRedirect(path, url.search);
+  // One hop: old addresses, trailing slash, case, and ?assunto=/?tipo= (not a second page).
+  const target = requestDestination(path, url.search);
   if (target) return moved(target);
-  if (path === '/index.html') return moved(`/${url.search}`);
+  // Home stays the static index.html. A query on / already 301'd above.
+  if (path === '/') return;
   // Asked for directly, the 404 page is a 404 too.
   if (path === '/404.html') return notFound(`${SITE}${path}`, '/', 'Ir para o início');
-  // One canonical form in one 301: /servicos/ -> /servicos (qa r4), /Programas/Mente-Aberta/ -> lower case.
-  const canonicalPath = caseFolded(path.length > 1 ? path.replace(/\/+$/, '') : path);
-  if (canonicalPath !== path) return moved(`${canonicalPath}${url.search}`);
 
   // // ========== HISTÓRIAS ==========
   // // Único sítio onde os motores de busca recebem HTML pré-renderizado: o

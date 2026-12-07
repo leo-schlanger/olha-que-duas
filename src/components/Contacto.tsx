@@ -80,7 +80,7 @@ const Contacto = ({ variant = "home" }: { variant?: "home" | "servicos" }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const assuntoParam = takeContactSubject(window.location.search);
+    const assuntoParam = takeContactSubject(window.location.search, window.location.hash);
     if (assuntoParam) {
       setFormData((prev) => ({ ...prev, assunto: assuntoParam }));
     }

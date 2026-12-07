@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { filterSitemapEntries, sitemapPagePath } from './sitemapUrl';
 
 // Same rule as src/lib/programRadio.ts (eventKeepsProgram), inlined: Vercel functions can't
 // import extension-less ESM from src/ (the import crashed the function, 20/11/2026).
@@ -157,7 +158,7 @@ async function siteEntries(today: string): Promise<Entry[]> {
   };
   // The home shows the newest of all of them.
   hubDay['/'] = Object.values(hubDay).filter(Boolean).sort().pop();
-  return [
+  return filterSitemapEntries([
     ...STATIC_PAGES.map((p) => ({ ...p, lastmod: p.lastmod ?? hubDay[p.loc] ?? today })),
     ...albums.map((a) => ({
       loc: `/galeria/${a.slug}`,
@@ -165,7 +166,7 @@ async function siteEntries(today: string): Promise<Entry[]> {
       freq: 'monthly',
       priority: '0.6',
     })),
-  ];
+  ]);
 }
 
 async function programEntries(today: string): Promise<Entry[]> {
@@ -187,7 +188,7 @@ async function programEntries(today: string): Promise<Entry[]> {
     ? await query<ProgramEvent>('events', `select=${EVENT_SELECT}&id=in.(${eventIds.join(',')})`).catch(() => [])
     : [];
   const byId = new Map(events.map((e) => [e.id, e]));
-  return [
+  return filterSitemapEntries([
     ...programs.filter((p) => latestByProgram.has(p.slug) || (p.event_id && eventKeepsProgram(byId.get(p.event_id)))).map((p) => ({
       loc: `/programas/${p.slug}`,
       lastmod: latestByProgram.get(p.slug) ?? day(p.updated_at),
@@ -207,7 +208,7 @@ async function programEntries(today: string): Promise<Entry[]> {
           image: image ? { loc: image, title: p.title } : undefined,
         };
       }),
-  ];
+  ]);
 }
 
 // Google News only takes articles from the last two days.
@@ -229,9 +230,14 @@ async function build(kind: Kind): Promise<string> {
       ['sitemap-programas.xml', newest(programs.map((e) => e.lastmod))],
       ['sitemap-google-news.xml', newest(news.map((p) => day(p.published_at)))],
     ];
+    const childLoc = (file: string) => {
+      const path = sitemapPagePath(`/${file}`);
+      if (!path) throw new Error(`sitemap child is not canonical: ${file}`);
+      return `${SITE}${path}`;
+    };
     return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${maps.map(([m, last]) => `  <sitemap><loc>${SITE}/${m}</loc>${last ? `<lastmod>${last}</lastmod>` : ''}</sitemap>`).join('\n')}
+${maps.map(([m, last]) => `  <sitemap><loc>${childLoc(m)}</loc>${last ? `<lastmod>${last}</lastmod>` : ''}</sitemap>`).join('\n')}
 </sitemapindex>`;
   }
 
@@ -243,18 +249,19 @@ ${maps.map(([m, last]) => `  <sitemap><loc>${SITE}/${m}</loc>${last ? `<lastmod>
   if (kind === 'exclusivo') return urlset(await programEntries(today));
 
   const recent = await newsPieces();
-  const items = recent
-    .filter((p) => p.exclusive_programs && p.published_at)
-    .map(
-      (p) => `  <url>
-    <loc>${SITE}/programas/${p.exclusive_programs!.slug}/${p.slug}</loc>
+  const items = recent.flatMap((p) => {
+    if (!p.exclusive_programs || !p.published_at) return [];
+    const path = sitemapPagePath(`/programas/${p.exclusive_programs.slug}/${p.slug}`);
+    if (!path) return [];
+    return [`  <url>
+    <loc>${SITE}${path}</loc>
     <news:news>
       <news:publication><news:name>Olha que Duas</news:name><news:language>pt</news:language></news:publication>
       <news:publication_date>${p.published_at}</news:publication_date>
       <news:title>${esc(p.seo_title || p.title)}</news:title>
     </news:news>
-  </url>`,
-    );
+  </url>`];
+  });
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
 ${items.join('\n')}
