@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
 import fotoJuntas from "@/assets/olha-que-duas-foto.jpg";
 import { SeasonalHeroSlot, useSeasonalHeroImage } from "@/components/seasonal";
+import HomenagemFaixa from "@/components/homenagem/HomenagemFaixa";
 import { EXCLUSIVO_HUB } from "@/types/exclusivo";
 import { HERO_SIZES } from "@/lib/heroPreload";
 import { releaseRadioAudio, startRadioInGesture } from "@/lib/radioGesture";
@@ -49,6 +50,8 @@ const Hero = () => {
         <div className="hero-inner mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 pb-14 pt-28 md:pb-20 md:pt-36 lg:grid-cols-2 lg:gap-16 lg:pt-40">
           {/* items-start: the web-font swap re-wraps the H1; centred, the whole column jumped (CLS) */}
           <div className="min-w-0 text-charcoal lg:pt-6">
+            {/* Mourning strip (Judite Sousa), self-expiring by siteConfig.homenagem */}
+            <HomenagemFaixa />
             <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-vermelho-forte">
               <span className="h-2.5 w-2.5 rounded-full bg-green-600" aria-hidden="true" />
               Ao vivo agora
