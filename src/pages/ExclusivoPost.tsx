@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Calendar, Clock, Loader2, Share2 } from "lucide-react";
 import Header from "@/components/Header";
@@ -9,12 +9,14 @@ import { PostCard, ProgramChip } from "@/components/exclusivo/PostCard";
 import { ProgramTabs } from "@/components/exclusivo/ProgramTabs";
 import { ProgramPortrait } from "@/components/exclusivo/VinagrePortrait";
 import { ArticleVideo } from "@/components/exclusivo/ArticleVideo";
+import { RecipeArticle } from "@/components/exclusivo/RecipeArticle";
 import { useLatestExclusivePosts, useProgramPosts, useVinagrePost } from "@/hooks/useVinagrePosts";
 import { useMetaTags } from "@/hooks/useMetaTags";
 import { articleShareImage, readingMinutes, sanitizeArticleHtml } from "@/lib/articleHtml";
 import { articleVideo, videoObjectJsonLd } from "@/lib/articleVideo";
 import { exclusivoPostPath, exclusivoProgramPath } from "@/lib/exclusivoPaths";
 import { formatVinagreDate } from "@/lib/vinagreDate";
+import { RECIPE_PROGRAMS, parseRecipe } from "@/lib/recipeContent";
 import { pieceArticleJsonLd, pieceAuthor, pieceBreadcrumbJsonLd, type PieceLd } from "@/lib/pieceJsonLd";
 import { EXCLUSIVO_HUB } from "@/types/exclusivo";
 
@@ -37,6 +39,12 @@ export default function ExclusivoPost() {
   // A piece can be signed by someone other than the program's author.
   const author = post?.author || program?.author || EXCLUSIVO_HUB.label;
   const video = post ? articleVideo(post) : null;
+  const bodyHtml = useMemo(() => (post ? sanitizeArticleHtml(post.content) : ""), [post]);
+  // Recipe programs get their own layout; a body without ingredients/steps keeps the article one.
+  const recipe = useMemo(
+    () => (program && RECIPE_PROGRAMS.has(program.slug) ? parseRecipe(bodyHtml) : null),
+    [program, bodyHtml],
+  );
   // Same JSON-LD as the crawler page in middleware.ts (src/lib/pieceJsonLd.ts).
   const pieceLd: PieceLd | null = post
     ? {
@@ -173,10 +181,12 @@ export default function ExclusivoPost() {
                         <time dateTime={post.published_at}>{formatVinagreDate(post.published_at)}</time>
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-4 w-4" />
-                      {readingMinutes(post.content)} min
-                    </span>
+                    {!recipe && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-4 w-4" />
+                        {readingMinutes(post.content)} min
+                      </span>
+                    )}
                     <Button type="button" variant="outline" size="sm" onClick={share} className="gap-2">
                       <Share2 className="h-4 w-4" />
                       Partilhar
@@ -184,23 +194,34 @@ export default function ExclusivoPost() {
                   </div>
                 </div>
 
-                {video ? (
-                  <ArticleVideo video={video} title={post.title} />
-                ) : post.cover_url && (
-                  // Covers are 1600×1000: the attributes reserve 16:10 before the image loads (CLS)
-                  <img
-                    src={post.cover_url}
-                    alt={post.title}
-                    width={1600}
-                    height={1000}
-                    className="mt-8 h-auto w-full max-w-full rounded-2xl bg-[#1c0a10] object-contain"
-                  />
-                )}
+                {video && <ArticleVideo video={video} title={post.title} />}
 
-                <div
-                  className="vinagre-article mt-12"
-                  dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(post.content) }}
-                />
+                {recipe ? (
+                  <RecipeArticle
+                    recipe={recipe}
+                    cover={video ? null : post.cover_url}
+                    title={post.title}
+                    excerpt={post.excerpt}
+                  />
+                ) : (
+                  <>
+                    {!video && post.cover_url && (
+                      // Covers are 1600×1000: the attributes reserve 16:10 before the image loads (CLS)
+                      <img
+                        src={post.cover_url}
+                        alt={post.title}
+                        width={1600}
+                        height={1000}
+                        className="mt-8 h-auto w-full max-w-full rounded-2xl bg-[#1c0a10] object-contain"
+                      />
+                    )}
+
+                    <div
+                      className="vinagre-article mt-12"
+                      dangerouslySetInnerHTML={{ __html: bodyHtml }}
+                    />
+                  </>
+                )}
 
                 {others.length > 0 && (
                   <section className="mt-16 border-t border-[#1c0a10]/10 pt-8" aria-labelledby="peca-programa">

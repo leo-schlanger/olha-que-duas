@@ -253,6 +253,267 @@
     color: #1c0a10;
   }
 
+  /* Receitas Olha que Duas (RecipeArticle.tsx). Every surface sets its own background and
+     text colour; the accent #7a2a12 is only text on light surfaces (≥ 9:1), mustard only on
+     the wood/accent (≥ 7:1). Tile and wood are the ones on the program covers. */
+  .receita-azulejo {
+    background: #f6f1e6 url("./assets/azulejo-receitas.svg") repeat;
+    background-size: 2.5rem 2.5rem;
+  }
+
+  .receita-capa {
+    overflow: hidden;
+    border-radius: 1rem;
+    background: #561f0f;
+    box-shadow: 0 10px 30px rgba(63, 22, 10, 0.18);
+  }
+
+  .receita-faixa {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem 1.75rem;
+    margin-top: 1.25rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: 1rem;
+    border-left: 5px solid #f6c23a;
+    background:
+      repeating-linear-gradient(178deg, rgba(255, 255, 255, 0.025) 0 3px, rgba(0, 0, 0, 0.035) 3px 7px),
+      radial-gradient(130% 90% at 20% 30%, #6e2c16 0%, #561f0f 55%, #3f160a 100%);
+    color: #fbefd6;
+  }
+
+  @media (min-width: 640px) {
+    .receita-faixa {
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      padding: 1.25rem 1.75rem;
+    }
+  }
+
+  .receita-texto p {
+    margin: 0 0 1.5rem;
+    font-size: 1.125rem;
+    line-height: 1.85;
+    color: #3b2a22;
+  }
+
+  .receita-texto a {
+    color: #7a2a12;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .receita-texto h3 {
+    margin: 2rem 0 0.75rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #1c0a10;
+  }
+
+  .receita-titulo {
+    margin: 0 0 0.25rem;
+    padding-bottom: 0.6rem;
+    font-size: 1.875rem;
+    line-height: 1.15;
+    color: #1c0a10;
+    background: linear-gradient(90deg, #f6c23a 0 4rem, transparent 4rem) bottom left / 100% 4px no-repeat;
+  }
+
+  @media (min-width: 640px) {
+    .receita-titulo {
+      font-size: 2.25rem;
+    }
+  }
+
+  .receita-ingredientes {
+    overflow: hidden;
+    border: 1px solid rgba(122, 42, 18, 0.18);
+    border-radius: 1.25rem;
+    background: #fbefd6;
+    color: #3b2a22;
+    box-shadow: 0 8px 24px rgba(63, 22, 10, 0.08);
+  }
+
+  .receita-ingredientes h2 {
+    color: #7a2a12;
+  }
+
+  .receita-grupo {
+    margin: 0 0 0.6rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7a2a12;
+  }
+
+  .receita-lista li {
+    position: relative;
+    padding: 0.55rem 0 0.55rem 1.75rem;
+    border-bottom: 1px dashed rgba(122, 42, 18, 0.2);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: #3b2a22;
+  }
+
+  .receita-lista li:last-child {
+    border-bottom: 0;
+  }
+
+  .receita-lista li::before {
+    content: "";
+    position: absolute;
+    left: 0.2rem;
+    top: 1.05rem;
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 2px solid #7a2a12;
+    border-radius: 9999px;
+    background: #f6c23a;
+  }
+
+  .receita-notas {
+    padding-top: 1rem;
+    border-top: 2px solid rgba(122, 42, 18, 0.15);
+  }
+
+  .receita-notas .receita-texto p {
+    margin-bottom: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: #3b2a22;
+  }
+
+  .receita-passos {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+  }
+
+  .receita-passo {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-bottom: 1.75rem;
+  }
+
+  /* Thread between the step circles. */
+  .receita-passo:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: calc(1.375rem - 1px);
+    top: 2.9rem;
+    bottom: 0.25rem;
+    width: 2px;
+    background: rgba(122, 42, 18, 0.2);
+  }
+
+  .receita-numero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 3px solid #f6c23a;
+    border-radius: 9999px;
+    background: #7a2a12;
+    color: #f6c23a;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 1.125rem;
+    font-weight: 800;
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1;
+  }
+
+  .receita-passo-titulo {
+    margin: 0.45rem 0 0.35rem;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #1c0a10;
+  }
+
+  .receita-passo-texto,
+  .receita-passo-texto p {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    color: #3b2a22;
+  }
+
+  .receita-passo-texto:first-child {
+    padding-top: 0.5rem;
+  }
+
+  .receita-passo-texto p + p {
+    margin-top: 0.75rem;
+  }
+
+  .receita-foto {
+    margin: 0;
+    padding: 0.5rem 0.5rem 0.85rem;
+    border-radius: 1.1rem;
+    background: #ffffff;
+    box-shadow: 0 10px 28px rgba(63, 22, 10, 0.12);
+    outline: 1px solid rgba(122, 42, 18, 0.12);
+  }
+
+  .receita-foto img {
+    background: #561f0f;
+  }
+
+  .receita-foto figcaption {
+    margin-top: 0.65rem;
+    padding: 0 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-align: center;
+    color: #4a372c;
+  }
+
+  .receita-segredo {
+    display: grid;
+    grid-template-rows: 1.75rem auto;
+    overflow: hidden;
+    border: 2px solid #f6c23a;
+    border-radius: 1.25rem;
+    background: #fffaf0;
+    color: #7a2a12;
+    box-shadow: 0 10px 28px rgba(63, 22, 10, 0.1);
+  }
+
+  @media (min-width: 640px) {
+    .receita-segredo {
+      grid-template-rows: none;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+  }
+
+  .receita-segredo-azulejo {
+    border-bottom: 4px solid #f6c23a;
+  }
+
+  @media (min-width: 640px) {
+    .receita-segredo-azulejo {
+      border-bottom: 0;
+      border-right: 4px solid #f6c23a;
+    }
+  }
+
+  .receita-segredo-texto,
+  .receita-segredo-texto p {
+    margin: 0;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.55rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #1c0a10;
+  }
+
+  /* The label moved to the box title, so the sentence may start in lower case. */
+  .receita-segredo-texto > p:first-child::first-letter {
+    text-transform: uppercase;
+  }
+
   .text-gradient-brand {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(135deg, hsl(var(--vermelho)) 0%, hsl(var(--amarelo)) 100%);
