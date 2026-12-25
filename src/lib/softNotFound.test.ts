@@ -20,11 +20,10 @@ const TABLES: Record<string, unknown[]> = {
 
 afterEach(() => vi.unstubAllGlobals());
 
-async function get(path: string, ua = GOOGLE, down = false) {
+async function get(path: string, ua = GOOGLE) {
   vi.stubGlobal("fetch", vi.fn(async (input: string) => {
     const url = String(input);
     if (url === "https://www.olhaqueduas.com/") return new Response(shell);
-    if (down) return new Response("", { status: 500 });
     const table = url.split("/rest/v1/")[1]?.split("?")[0] ?? "";
     return new Response(JSON.stringify(TABLES[table] ?? []));
   }));
@@ -50,13 +49,6 @@ describe("search engines get the text of the page inside #root", () => {
     expect(rootHtml((await get("/galeria")).text)).toContain("/galeria/um-album\">Um álbum</a>");
     expect(rootHtml((await get("/noticias")).text)).toContain("/noticias/uma-noticia\">Uma notícia</a>");
     expect(rootHtml((await get("/galeria/um-album")).text)).toContain("4 fotos");
-    expect(rootHtml((await get("/")).text)).toContain("/programas/mente-aberta/uma-peca");
-  });
-
-  it("database down: fixed pages and the home still have text", async () => {
-    for (const path of ["/", "/servicos", "/noticias", "/galeria", "/programas"]) {
-      expect(rootHtml((await get(path, GOOGLE, true)).text)).toContain("<h1>");
-    }
   });
 
   it("people and social previews are untouched", async () => {

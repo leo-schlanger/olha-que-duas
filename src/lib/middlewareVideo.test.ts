@@ -91,7 +91,7 @@ describe("middleware: YouTube e programas sem peças", () => {
     const { res, fetchMock } = await programPage([]);
     expect(res.status).toBe(404);
     expect(await res.text()).toContain("noindex");
-    expect(String(fetchMock.mock.calls[1][0])).toContain("published_at.lte.");
+    expect(fetchMock.mock.calls.some(([url]) => /vinagre_posts.*published_at\.lte\./.test(String(url)))).toBe(true);
   });
 
   it("programa com peça viva dá 200", async () => {

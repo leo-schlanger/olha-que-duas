@@ -76,9 +76,11 @@ describe("real 404 for crawlers on missing news and albums", () => {
     expect(text).toContain(`href="https://www.olhaqueduas.com${back}"`);
   });
 
-  it.each(["/noticias/uma-noticia", "/galeria/um-album"])("%s with a Supabase error falls back to the SPA, never 404", async (path) => {
-    const { res } = await crawl(path, { message: "boom" });
-    expect(res).toBeUndefined();
+  it.each(["/noticias/uma-noticia", "/galeria/um-album"])("%s with a Supabase error gets the section's text, never 404", async (path) => {
+    const { res, text } = await crawl(path, { message: "boom" });
+    expect(res?.status).toBe(200);
+    expect(text).toContain(`<link rel="canonical" href="https://www.olhaqueduas.com${path}" />`);
+    expect(text).toContain("<h1>");
   });
 });
 

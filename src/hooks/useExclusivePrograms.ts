@@ -10,7 +10,7 @@ async function programEvents(supabase: SupabaseClient, programs: ExclusiveProgra
   const ids = [...new Set(programs.map((p) => p.event_id).filter((id): id is string => Boolean(id)))];
   if (ids.length === 0) return [];
   const { data, error } = await supabase.from("events").select(EVENT_SELECT).in("id", ids);
-  if (error) return []; // radio side is a bonus: never hide the written programs
+  if (error) throw error;
   return (data ?? []) as ProgramEvent[];
 }
 
@@ -45,7 +45,8 @@ export function useExclusivePrograms() {
       const programs = (data ?? [])
         .map(parseExclusiveProgram)
         .filter((program): program is ExclusiveProgram => program !== null);
-      const events = await programEvents(supabase, programs);
+      // The radio side is a bonus here: its failure never hides the written programs.
+      const events = await programEvents(supabase, programs).catch(() => []);
       const ids = live.map((row) => row.program_id);
       const count = new Map<unknown, number>();
       for (const id of ids) count.set(id, (count.get(id) ?? 0) + 1);
@@ -78,8 +79,12 @@ export function useExclusiveProgram(slug: string) {
       const program = parseExclusiveProgram(data);
       if (!program) return null;
       // No live piece yet: the program page does not exist (noindex, «não encontrado»).
-      const [live, events] = await Promise.all([livePostPrograms(supabase, program.id), programEvents(supabase, [program])]);
-      return visiblePrograms([program], live.map((row) => row.program_id), events)[0] ?? null;
+      const events = programEvents(supabase, [program]);
+      events.catch(() => undefined); // only matters without a live piece
+      const live = await livePostPrograms(supabase, program.id);
+      if (live.length > 0) return program;
+      // A failed events query is a load error, never «não está disponível» with noindex (qa 25/12/2026).
+      return visiblePrograms([program], [], await events)[0] ?? null;
     },
     enabled: isSupabaseConfigured() && slug.length > 0,
     staleTime: 60_000,

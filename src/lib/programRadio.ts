@@ -36,3 +36,8 @@ export function visiblePrograms<T extends { id: string; event_id?: string | null
   const byId = new Map(events.map((e) => [e.id, e]));
   return programs.filter((p) => live.has(p.id) || (p.event_id ? eventKeepsProgram(byId.get(p.event_id), now) : false));
 }
+
+/** Home «Programas» (site and middleware): even number of cards, at most 6 (no orphan card on phones). */
+export function featuredCount(total: number): number {
+  return Math.min(6, total - (total % 2));
+}

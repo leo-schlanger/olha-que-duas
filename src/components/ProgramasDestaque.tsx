@@ -1,15 +1,11 @@
 import { Link } from "react-router-dom";
 import { useExclusivePrograms } from "@/hooks/useExclusivePrograms";
 import { exclusivoProgramPath } from "@/lib/exclusivoPaths";
+import { featuredCount } from "@/lib/programRadio";
 import { EXCLUSIVO_HUB } from "@/types/exclusivo";
 
 // lg columns by card count, so the last row is never a lone card.
 const LG_COLS: Record<number, string> = { 2: "lg:grid-cols-2", 4: "lg:grid-cols-4", 6: "lg:grid-cols-6" };
-
-/** Even number of cards, at most 6 (two columns on phones, no orphan card). */
-export function featuredCount(total: number): number {
-  return Math.min(6, total - (total % 2));
-}
 
 /**
  * Home «Programas» (20/11/2026): up to six programs with a live piece (same

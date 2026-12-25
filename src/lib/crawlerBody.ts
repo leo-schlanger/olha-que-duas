@@ -1,53 +1,63 @@
+import { siteConfig } from "../config/site";
+
 /**
  * Readable HTML of a route for search engines (soft 404, 25/12/2026): the SPA shell has an
- * empty #root, so a failed or deferred render left Google with no content at all. Fixed
- * pages only carry title and description; lists carry the page's links. createRoot replaces it.
+ * empty #root, so a failed or deferred render left Google with no content at all. Only what
+ * the visitor sees goes in, one element per visible text. createRoot replaces it.
  */
 const SITE = "https://www.olhaqueduas.com";
 
 export interface BodyLink {
   href: string;
   label: string;
-  text?: string;
+  text?: (string | null | undefined)[];
+}
+
+export interface BodySection {
+  /** Heading shown on the page; without one the list stands alone. */
+  title?: string;
+  /** Already escaped HTML, before the links. */
+  html?: string;
+  links?: BodyLink[];
 }
 
 export interface BodyInput {
   h1: string;
   paragraphs?: (string | null | undefined)[];
-  sections?: { title: string; links: BodyLink[] }[];
+  sections?: BodySection[];
+  noMenu?: boolean;
 }
 
-const NAV: BodyLink[] = [
+// The header menu, minus its home anchors.
+const MENU: BodyLink[] = [
   { href: "/", label: "Início" },
-  { href: "/programas", label: "Programas" },
-  { href: "/noticias", label: "Notícias" },
-  { href: "/galeria", label: "Galeria" },
-  { href: "/servicos", label: "Serviços" },
-  { href: "/kids", label: "Kids" },
-  { href: "/faq", label: "Perguntas frequentes" },
+  ...siteConfig.navLinks.filter((l) => "isRoute" in l).map(({ href, label }) => ({ href, label })),
+  { href: "/faq", label: "Ajuda (FAQ)" }, // footer
 ];
 
-const esc = (value: string) =>
+export const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const link = ({ href, label }: BodyLink) => `<a href="${esc(SITE + href)}">${esc(label)}</a>`;
+const absolute = (href: string) => (href.startsWith("/") ? SITE + href : href);
 
-export function pageBody({ h1, paragraphs = [], sections = [] }: BodyInput): string {
-  const text = paragraphs
+export const anchor = ({ href, label }: BodyLink) => `<a href="${escapeHtml(absolute(href))}">${escapeHtml(label)}</a>`;
+
+export const paragraphsHtml = (texts: (string | null | undefined)[]) =>
+  texts
     .flatMap((p) => String(p ?? "").split(/\n{2,}/))
     .filter((p) => p.trim())
-    .map((p) => `<p>${esc(p.trim())}</p>`)
+    .map((p) => `<p>${escapeHtml(p.trim())}</p>`)
     .join("");
+
+const list = (links: BodyLink[]) =>
+  links.length ? `<ul>${links.map((l) => `<li>${anchor(l)}${paragraphsHtml(l.text ?? [])}</li>`).join("")}</ul>` : "";
+
+export function pageBody({ h1, paragraphs = [], sections = [], noMenu }: BodyInput): string {
   const lists = sections
-    .filter((s) => s.links.length)
-    .map(
-      (s) =>
-        `<section><h2>${esc(s.title)}</h2><ul>${s.links
-          .map((l) => `<li>${link(l)}${l.text ? `<p>${esc(l.text)}</p>` : ""}</li>`)
-          .join("")}</ul></section>`,
-    )
+    .filter((s) => s.html || s.links?.length)
+    .map((s) => `<section>${s.title ? `<h2>${escapeHtml(s.title)}</h2>` : ""}${s.html ?? ""}${list(s.links ?? [])}</section>`)
     .join("");
-  return `<main><h1>${esc(h1)}</h1>${text}${lists}<nav aria-label="Secções">${NAV.map(link).join(" · ")}</nav></main>`;
+  return `<main><h1>${escapeHtml(h1)}</h1>${paragraphsHtml(paragraphs)}${lists}${noMenu ? "" : `<nav>${list(MENU)}</nav>`}</main>`;
 }
 
 /** Puts the body inside the empty #root of the built index.html. */
