@@ -1,7 +1,7 @@
 /**
  * Readable HTML of a route for search engines (soft 404, 25/12/2026): the SPA shell has an
- * empty #root, so a failed or deferred render left Google with no content at all. Same
- * texts and links the page shows; createRoot replaces it on the first paint.
+ * empty #root, so a failed or deferred render left Google with no content at all. Fixed
+ * pages only carry title and description; lists carry the page's links. createRoot replaces it.
  */
 const SITE = "https://www.olhaqueduas.com";
 
