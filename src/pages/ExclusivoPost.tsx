@@ -145,7 +145,9 @@ export default function ExclusivoPost() {
 
             {(isError || (!isLoading && !post)) && (
               <div className="px-6 py-16 text-center">
-                <p className="font-display text-3xl text-[#1c0a10]">Esta notícia não está disponível.</p>
+                <p className="font-display text-3xl text-[#1c0a10]">
+                  {isError ? "Não foi possível carregar a notícia. Tenta outra vez daqui a pouco." : "Esta notícia não está disponível."}
+                </p>
                 <Button asChild className="mt-6 bg-[#1c0a10] text-[#f6efe4] hover:bg-[#1c0a10]/90">
                   <Link to={EXCLUSIVO_HUB.path}>Ver os programas</Link>
                 </Button>

@@ -127,6 +127,9 @@ describe("query duplicates are one 301 to the canonical (Search Console, 07/12/2
 
   it("the home without a query is not redirected", async () => {
     expect(await hit("/")).toBeUndefined();
-    expect(await hit("/", GOOGLEBOT)).toBeUndefined();
+    // Search engines get the home with its text (soft 404, 25/12/2026), never a redirect.
+    vi.stubGlobal("fetch", vi.fn(async () => new Response('<div id="root"></div>')));
+    expect((await hit("/", GOOGLEBOT))?.status).toBe(200);
+    vi.unstubAllGlobals();
   });
 });

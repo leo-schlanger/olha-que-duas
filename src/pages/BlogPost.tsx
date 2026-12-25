@@ -107,10 +107,10 @@ export default function BlogPost() {
               <AlertCircle className="w-10 h-10 text-red-500" />
             </div>
             <h3 className="text-xl font-display font-semibold text-foreground mb-3">
-              Notícia não encontrada
+              {error ? 'Não foi possível carregar a notícia' : 'Notícia não encontrada'}
             </h3>
             <p className="text-muted-foreground mb-6">
-              A notícia que procura não existe ou foi removida.
+              {error ? 'Tente novamente daqui a pouco.' : 'A notícia que procura não existe ou foi removida.'}
             </p>
             <Button
               onClick={() => navigate('/noticias')}

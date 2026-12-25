@@ -2,6 +2,7 @@ import { documentTitle, metaDescription } from './src/lib/seo';
 import { articleVideo, videoObjectJsonLd, type ArticleVideo } from './src/lib/articleVideo';
 import { MOVED_ALBUMS, ROUTE_META, routeMeta } from './src/lib/routeMeta';
 import { EVENT_SELECT, eventKeepsProgram } from './src/lib/programRadio';
+import { injectBody, pageBody, type BodyLink } from './src/lib/crawlerBody';
 import { pieceArticleJsonLd, pieceAuthor, pieceBreadcrumbJsonLd, type PieceLd } from './src/lib/pieceJsonLd';
 export const config = {
   matcher: ['/', '/servicos', '/faq', '/newsletter', '/privacidade', '/termos', '/galeria', '/galeria/:path*', '/noticias', '/noticias/:path*', '/programas', '/programas/:path*', '/exclusivo', '/exclusivo/:path*',
@@ -293,22 +294,99 @@ export default async function middleware(request: Request): Promise<Response | u
   const path = new URL(request.url).pathname;
   const isSocial = CRAWLERS.some((c) => ua.includes(c.toLowerCase()));
   // Search engines, except on a piece (which gets the article text): the SPA
-  // shell with the right head. Social previews keep the small meta page.
+  // shell with the right head and the route's text. Social previews keep the small meta page.
   const isPiece = /^\/programas\/[^/]+\/[^/]+$/.test(path); // keeps the article text (same as the SPA)
-  if (meta && !isSocial && SEARCH_CRAWLERS.some((c) => ua.includes(c)) && !isPiece) {
-    try {
-      const shell = await fetch(new URL('/', request.url).toString());
-      if (shell.ok) {
-        return new Response(withHead(await shell.text(), meta), {
-          headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store', Vary: 'User-Agent' },
-        });
-      }
-    } catch {
-      // fall through to the plain SPA
-    }
-    return undefined;
+  const isSearch = !isSocial && SEARCH_CRAWLERS.some((c) => ua.includes(c));
+  if (meta && isSearch && !isPiece) {
+    return onShell(request, (shell) => injectBody(withHead(shell, meta), meta.body || ''));
+  }
+  // The home keeps the head of index.html; only the text is added.
+  if (!res && isSearch && path === '/' && !new URL(request.url).search) {
+    const body = await homeBody();
+    return onShell(request, (shell) => injectBody(shell, body));
   }
   return res;
+}
+
+async function onShell(request: Request, edit: (shell: string) => string): Promise<Response | undefined> {
+  try {
+    const shell = await fetch(new URL('/', request.url).toString());
+    if (shell.ok) {
+      return new Response(edit(await shell.text()), {
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store', Vary: 'User-Agent' },
+      });
+    }
+  } catch {
+    // fall through to the plain SPA
+  }
+  return undefined;
+}
+
+// Loose row shape of the list queries.
+interface Row {
+  id?: string; slug?: string; title?: string; excerpt?: string; author?: string; tagline?: string;
+  location?: string; description?: string; event_id?: string | null; youtube_url?: string;
+  exclusive_programs?: { slug?: string };
+}
+
+// ===== Text of the lists (search engines). A failed query leaves the list out, never the page. =====
+const liveFilter = () => `or=(published_at.is.null,published_at.lte.${new Date().toISOString()})`;
+
+async function rowsOf(table: string, query: string): Promise<Row[]> {
+  try {
+    const rows = await fetchSupabase(table, query);
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
+const pieceLink = (programSlug: string, post: Row): BodyLink => ({
+  href: `/programas/${programSlug}/${post.slug}`,
+  label: String(post.title),
+  text: post.excerpt ? String(post.excerpt) : undefined,
+});
+
+async function latestPieces(limit: number): Promise<BodyLink[]> {
+  const rows = await rowsOf(
+    'vinagre_posts',
+    `select=slug,title,excerpt,exclusive_programs!inner(slug,is_published)&is_published=eq.true&exclusive_programs.is_published=eq.true&${liveFilter()}&order=published_at.desc.nullslast&limit=${limit}`,
+  );
+  return rows.filter((r) => r.exclusive_programs?.slug).map((r) => pieceLink(String(r.exclusive_programs?.slug), r));
+}
+
+async function albumLinks(): Promise<BodyLink[]> {
+  const rows = await rowsOf('gallery_albums', 'is_published=eq.true&order=event_date.desc');
+  return rows
+    .filter((a) => !MOVED_ALBUMS[String(a.slug)])
+    .map((a) => ({
+      href: `/galeria/${a.slug}`,
+      label: String(a.title),
+      text: [a.location, a.description].filter(Boolean).join('. ') || undefined,
+    }));
+}
+
+/** Same rule as the site and the sitemap: a live piece OR an active radio event. */
+async function programLinks(): Promise<BodyLink[]> {
+  const [programs, pieces] = await Promise.all([
+    rowsOf('exclusive_programs', 'is_published=eq.true&order=sort_order.asc&select=slug,title,author,tagline,event_id'),
+    rowsOf('vinagre_posts', `select=exclusive_programs!inner(slug)&is_published=eq.true&${liveFilter()}`),
+  ]);
+  const withPieces = new Set(pieces.map((p) => p.exclusive_programs?.slug));
+  const ids = programs.map((p) => p.event_id).filter(Boolean);
+  const events = ids.length ? await rowsOf('events', `select=${EVENT_SELECT}&id=in.(${ids.join(',')})`) : [];
+  return programs
+    .filter((p) => withPieces.has(p.slug) || eventKeepsProgram(events.find((e) => e.id === p.event_id) as never))
+    .map((p) => ({ href: `/programas/${p.slug}`, label: String(p.title), text: [p.author, p.tagline].filter(Boolean).join(' — ') }));
+}
+
+async function homeBody(): Promise<string> {
+  const [programs, pieces] = await Promise.all([programLinks(), latestPieces(12)]);
+  return pageBody({
+    h1: 'Olha que Duas, rádio online 24 horas com música, programas e histórias',
+    paragraphs: ['Música, conversas e programas feitos com afeto, de Portugal para o mundo. Rádio online 24 horas, de Alexandra Serra e Marluce Revorêdo.'],
+    sections: [{ title: 'Programas', links: programs }, { title: 'Últimas peças', links: pieces }],
+  });
 }
 
 async function handle(request: Request): Promise<Response | undefined> {
@@ -338,11 +416,20 @@ async function handle(request: Request): Promise<Response | undefined> {
   // }
 
   if (!isSocialCrawler && !isSearchCrawler) return;
+  const forSearch = isSearchCrawler && !isSocialCrawler;
 
   // ========== FIXED ROUTES (one source with the pages: src/lib/routeMeta.ts) ==========
   if (ROUTE_META[path] && path !== '/galeria' && path !== '/programas') {
     const m = routeMeta(path);
-    return html({ ...m, image: m.image ?? DEFAULT_IMAGE });
+    let body: string | undefined;
+    if (forSearch) {
+      const news = path === '/noticias'
+        ? (await rowsOf('blog_posts', 'select=slug,title&is_published=eq.true&order=published_at.desc.nullslast&limit=30'))
+            .map((p) => ({ href: `/noticias/${p.slug}`, label: String(p.title) }))
+        : [];
+      body = pageBody({ h1: m.title, paragraphs: [m.description], sections: [{ title: 'Mais recentes', links: news }] });
+    }
+    return html({ ...m, image: m.image ?? DEFAULT_IMAGE, body });
   }
 
   // ========== GALERIA ==========
@@ -354,7 +441,11 @@ async function handle(request: Request): Promise<Response | undefined> {
         galleryImage = albumCoverUrl(albums[0].slug);
       }
     } catch { /* fallback to default */ }
-    return html({ ...routeMeta('/galeria'), image: galleryImage });
+    const m = routeMeta('/galeria');
+    const body = forSearch
+      ? pageBody({ h1: m.title, paragraphs: [m.description], sections: [{ title: 'Álbuns', links: await albumLinks() }] })
+      : undefined;
+    return html({ ...m, image: galleryImage, body });
   }
 
   const galleryMatch = path.match(/^\/galeria\/([^/]+)$/);
@@ -380,9 +471,23 @@ async function handle(request: Request): Promise<Response | undefined> {
       // palavra "null" no meio da frase.
       const parts = [album.title, album.location, date].filter(Boolean);
 
+      let body: string | undefined;
+      if (forSearch) {
+        const videos = album.id ? await rowsOf('gallery_videos', `album_id=eq.${album.id}`) : [];
+        const count = Number(album.photo_count) || 0;
+        body = pageBody({
+          h1: String(album.title),
+          paragraphs: [[album.location, date].filter(Boolean).join(', '), album.description, count ? `${count} fotos deste momento, pelo Olha que Duas.` : null],
+        });
+        const media = `<img src="${escapeHtml(image)}" alt="${escapeHtml(String(album.title))}" width="1200" height="630">`
+          + videos.filter((v) => v.youtube_url).map((v) => `<p><a href="${escapeHtml(String(v.youtube_url))}">${escapeHtml(String(v.title || album.title))}</a></p>`).join('');
+        body = body.replace('</h1>', () => `</h1>${media}`);
+      }
+
       return html({
         title: album.title,
         description: album.description || parts.join(' - '),
+        body,
         image,
         url: `https://www.olhaqueduas.com/galeria/${slug}`,
       });
@@ -399,7 +504,13 @@ async function handle(request: Request): Promise<Response | undefined> {
       const post = Array.isArray(rows) ? rows[0] : undefined;
       if (post) image = shareImage(post);
     } catch { /* fica a capa do programa */ }
-    return html({ ...routeMeta('/programas'), image, imageWidth: 1200, imageHeight: 630, section: 'Programas' });
+    const m = routeMeta('/programas');
+    let body: string | undefined;
+    if (forSearch) {
+      const [programs, pieces] = await Promise.all([programLinks(), latestPieces(30)]);
+      body = pageBody({ h1: m.title, paragraphs: [m.description], sections: [{ title: 'Os programas', links: programs }, { title: 'Últimas peças', links: pieces }] });
+    }
+    return html({ ...m, image, imageWidth: 1200, imageHeight: 630, section: 'Programas', body });
   }
 
   const postMatch = path.match(/^\/programas\/([^/]+)\/([^/]+)$/);
@@ -496,7 +607,7 @@ async function handle(request: Request): Promise<Response | undefined> {
     try {
       const programs = await fetchSupabase(
         'exclusive_programs',
-        `select=title,author,tagline,description,cover_url,event_id&slug=eq.${encodeURIComponent(slug)}&is_published=eq.true`,
+        `select=title,author,tagline,description,long_description,cover_url,event_id&slug=eq.${encodeURIComponent(slug)}&is_published=eq.true`,
       );
       const program = Array.isArray(programs) ? programs[0] : undefined;
       if (program) {
@@ -505,10 +616,11 @@ async function handle(request: Request): Promise<Response | undefined> {
           : 'https://www.olhaqueduas.com/exclusivo/curtas-biografias-og.jpg';
         // The program's own description; the latest post only lends its 1200×630 image.
         const description = String(program.description || program.tagline || program.title);
+        let pieces: BodyLink[] = [];
         try {
           const leads = await fetchSupabase(
             'vinagre_posts',
-            `select=cover_url,og_image_url,exclusive_programs!inner(slug)&is_published=eq.true&exclusive_programs.slug=eq.${encodeURIComponent(slug)}&or=(published_at.is.null,published_at.lte.${new Date().toISOString()})&order=published_at.desc.nullslast&limit=1`,
+            `select=slug,title,excerpt,cover_url,og_image_url,exclusive_programs!inner(slug)&is_published=eq.true&exclusive_programs.slug=eq.${encodeURIComponent(slug)}&or=(published_at.is.null,published_at.lte.${new Date().toISOString()})&order=published_at.desc.nullslast&limit=100`,
           );
           // Listed with a live piece OR an active radio event (src/lib/programRadio.ts); else 404.
           if (Array.isArray(leads) && leads.length === 0) {
@@ -519,6 +631,7 @@ async function handle(request: Request): Promise<Response | undefined> {
           }
           const lead = Array.isArray(leads) ? leads[0] : undefined;
           if (lead) image = shareImage(lead);
+          if (forSearch && Array.isArray(leads)) pieces = leads.filter((p) => p.slug).map((p) => pieceLink(slug, p));
         } catch { /* fica a capa do programa */ }
         return html({
           title: String(program.title).includes(String(program.author))
@@ -532,6 +645,13 @@ async function handle(request: Request): Promise<Response | undefined> {
           url: `https://www.olhaqueduas.com/programas/${slug}`,
           author: String(program.author),
           section: 'Programas',
+          body: forSearch
+            ? pageBody({
+                h1: String(program.title),
+                paragraphs: [program.author, program.tagline, program.description === program.tagline ? null : program.description, program.long_description],
+                sections: [{ title: 'Peças', links: pieces }],
+              })
+            : undefined,
         });
       }
 

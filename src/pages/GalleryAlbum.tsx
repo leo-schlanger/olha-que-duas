@@ -182,10 +182,10 @@ function GalleryAlbumPage() {
               <AlertCircle className="w-10 h-10 text-red-500" />
             </div>
             <h3 className="text-xl font-display font-semibold text-foreground mb-3">
-              Álbum não encontrado
+              {error ? 'Não foi possível carregar o álbum' : 'Álbum não encontrado'}
             </h3>
             <p className="text-muted-foreground mb-6">
-              O álbum que procura não existe ou foi removido.
+              {error ? 'Tente novamente daqui a pouco.' : 'O álbum que procura não existe ou foi removido.'}
             </p>
             <Button
               onClick={() => navigate('/galeria')}
