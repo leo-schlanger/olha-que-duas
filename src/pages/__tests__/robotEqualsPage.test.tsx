@@ -8,7 +8,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ROUTE_TEXT } from "@/lib/routeText";
 import { ROUTE_META } from "@/lib/routeMeta";
 
-vi.mock("icecast-metadata-player", () => ({ default: class {} })); // needs Worker, which jsdom lacks
+// Needs Worker, which jsdom lacks (/kids).
+vi.mock("icecast-metadata-player", () => ({ default: class { stop = async () => undefined; detachAudioElement = async () => undefined; } }));
 
 // Search engines get only what the visitor sees (qa 25/12/2026). The real page and the real
 // middleware read the same fake database; every text and link of the robot must be on the page.

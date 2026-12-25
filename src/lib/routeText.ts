@@ -14,6 +14,17 @@ export interface RouteText {
   noMenu?: true;
 }
 
+const GAMES: Record<string, string> = {
+  "/kids/jogos/quiz": "Quiz",
+  "/kids/jogos/memoria": "Memória",
+  "/kids/jogos/pacman": "Baby Shark",
+  "/kids/jogos/snake": "Cobra",
+};
+
+/** «Queres outro jogo?» of each game page. */
+const otherGames = (current: string): BodyLink[] =>
+  Object.entries(GAMES).filter(([href]) => href !== current).map(([href, label]) => ({ href, label }));
+
 export const ROUTE_TEXT: Record<string, RouteText> = {
   "/": {
     h1: "Olha que Duas, rádio online 24 horas com música, programas e histórias",
@@ -72,13 +83,35 @@ export const ROUTE_TEXT: Record<string, RouteText> = {
       { href: "/kids/jogos/snake", label: "Cobra Arco-Íris", text: ["Uma cobrinha fofa e colorida. Apanha estrelas e cresce sem parar!"] },
     ],
   },
-  "/kids/jogos/quiz": { h1: "Quiz do Cantinho", intro: ["Perguntas da rádio, das Duas e da pequenada."] },
-  "/kids/jogos/memoria": { h1: "Memória das Duas", intro: ["Encontra os pares da família do Cantinho!"] },
-  "/kids/jogos/pacman": { h1: "Baby Shark", intro: ["Doo doo doo doo — apanha as bolhas e foge das águas-vivas!"] },
-  "/kids/jogos/snake": { h1: "Cobra Arco-Íris", intro: ["A cobrinha mais fofa e colorida do Cantinho."] },
+  "/kids/jogos/quiz": { h1: "Quiz do Cantinho", intro: ["Perguntas da rádio, das Duas e da pequenada.", "Queres outro jogo?"], links: otherGames("/kids/jogos/quiz") },
+  "/kids/jogos/memoria": { h1: "Memória das Duas", intro: ["Encontra os pares da família do Cantinho!", "Queres outro jogo?"], links: otherGames("/kids/jogos/memoria") },
+  "/kids/jogos/pacman": {
+    h1: "Baby Shark",
+    intro: [
+      "Doo doo doo doo — apanha as bolhas e foge das águas-vivas!",
+      "Apanha todas as bolhas do oceano.",
+      "Tens 3 vidas para a família toda.",
+      "Setas, WASD ou desliza no ecrã. As bolhas douradas dão super-poder!",
+    ],
+    links: otherGames("/kids/jogos/pacman"),
+  },
+  "/kids/jogos/snake": {
+    h1: "Cobra Arco-Íris",
+    intro: [
+      "A cobrinha mais fofa e colorida do Cantinho.",
+      "Uma cobrinha fofa que adora estrelas de açúcar.",
+      "Apanha as estrelas para crescer e ficar ainda mais colorida.",
+      "Setas, WASD ou desliza no ecrã. Apanha as estrelas e não bates nas paredes!",
+    ],
+    links: otherGames("/kids/jogos/snake"),
+  },
   "/rockinrio": {
     h1: "Rock in Rio Lisboa 2026",
-    intro: ["Foram 4 dias inesquecíveis no maior festival de música do mundo. 5 palcos, 80 000 pessoas por dia — e nós vivemos tudo."],
+    intro: [
+      "Foram 4 dias inesquecíveis no maior festival de música do mundo. 5 palcos, 80 000 pessoas por dia — e nós vivemos tudo.",
+      "O palco principal e maior do festival, com novo espetáculo audiovisual para 2026. Aqui atuam os headliners e os maiores nomes da música mundial perante 80 000 pessoas.",
+      "O vale dos sons diversos — reuniões lendárias, artistas emergentes e descobertas inesperadas. Com 20 000 lugares e 50 metros de palco, é onde nascem as surpresas do festival.",
+    ],
     links: [{ href: "/galeria/rock-in-rio-lisboa-20260620", label: "Ver a Galeria" }],
   },
   "/auditoria-gratuita": {
@@ -86,6 +119,9 @@ export const ROUTE_TEXT: Record<string, RouteText> = {
     intro: [
       "Descubra em 15 minutos o que está a travar o crescimento da sua marca — e como resolvê-lo.",
       "Descubra o nosso propósito e como podemos dar voz à sua marca.",
+      "Uma análise clara, direta e personalizada sobre a sua marca. Sem compromisso. Sem vendas agressivas. Só valor real.",
+      "A maioria das marcas comunica às cegas. Nós mostramos-lhe onde está, para onde pode ir e como chegar lá.",
+      "Preencha o formulário e receba contacto em menos de 24 horas.",
     ],
     links: [
       { href: "/privacidade", label: "Política de Privacidade" },
