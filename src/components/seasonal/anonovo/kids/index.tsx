@@ -4,7 +4,7 @@
  * Pages add kh-* hook classes; kids-anonovo.css keys on data-kids-season="anonovo".
  */
 import { lazy, Suspense } from "react";
-import { useSeasonClock } from "../clock";
+import { useSeasonClock } from "../../clock";
 import { isAnoNovoActive } from "../isAnoNovoActive";
 import type { KidsAnoNovoPiece } from "./KidsAnoNovoArt";
 

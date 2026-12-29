@@ -38,19 +38,4 @@ export function daysToNewYear(now: Date = new Date(), config: AnoNovoWindow = si
   return Math.max(0, Math.ceil((Date.parse(config.newYear) - now.getTime()) / DAY));
 }
 
-/**
- * Next instant at which anything on screen changes: the window's start, each
- * Lisbon midnight inside it (day count and phase) and its end; null after it.
- */
-export function nextBoundary(now: Date = new Date(), config: AnoNovoWindow = siteConfig.anonovo): number | null {
-  if (!config.enabled) return null;
-  const t = now.getTime();
-  const start = Date.parse(config.start);
-  const end = Date.parse(config.end);
-  if (Number.isNaN(start) || Number.isNaN(end) || t >= end) return null;
-  if (t < start) return start;
-  // start is a Lisbon midnight and Lisbon stays in WET, so days are 24 h long
-  return Math.min(end, start + (Math.floor((t - start) / DAY) + 1) * DAY);
-}
-
 export const ANONOVO_BANNER_DISMISS_KEY = "an-banner-dismissed";

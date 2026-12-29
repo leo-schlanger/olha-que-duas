@@ -3,13 +3,13 @@
  * Outside siteConfig.anonovo's window these slots render null, the lazy chunks
  * (art, confetti, scenes) are never requested and <html data-season> is not
  * set, so season.css (token overrides, scoped to that attribute) stays inert.
- * Dates are read through ./clock, so an open tab changes at midnight and
+ * Dates are read through ../clock, so an open tab changes at midnight and
  * undresses itself at the end of the window.
  * To remove the theme: delete this folder, src/assets/seasonal/anonovo/,
  * siteConfig.anonovo and its lines in ../activeSeason.ts, ../index.tsx and ../kids.tsx.
  */
 import { lazy, Suspense, useLayoutEffect, useState } from "react";
-import { subscribeSeasonClock, useSeasonClock } from "./clock";
+import { subscribeSeasonClock, useSeasonClock } from "../clock";
 import { isAnoNovoActive, ANONOVO_BANNER_DISMISS_KEY } from "./isAnoNovoActive";
 import "./season.css";
 // Medallion logo (client art, 29/12): cut with alpha, one file per size.
@@ -49,7 +49,9 @@ export function syncAnoNovoRoot() {
 export const ANONOVO_BAR_H = "2.5rem";
 
 // Pages with the site Header (and so the strip); the others have their own layout.
-const STRIP_ROUTE = /^\/($|(servicos|rockinrio)\/?$|(noticias|programas|galeria|historias|kids)(\/|$))/;
+// Same paths as in App.tsx: on a 404 the strip never mounts to give the space back.
+const STRIP_ROUTE =
+  /^\/(|servicos|rockinrio|(noticias|galeria)(\/[^/]+)?|programas(\/[^/]+){0,2}|kids(\/historias|\/jogos(\/(quiz|memoria|pacman|snake))?)?)\/?$/;
 
 /**
  * Lazy pages show a spinner before their Header mounts: book the strip's height

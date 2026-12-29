@@ -3,26 +3,33 @@ import { useSyncExternalStore } from "react";
 /**
  * Shared on/off switch for the show (confetti + moving fireworks): the overlay
  * starts it, the banner button stops or replays it. `run` changes on every
- * start so the overlay remounts and the finite animation plays again.
+ * start so the overlay remounts and the finite animation plays again. `strip`
+ * is true while the strip, with its stop button, is mounted.
  */
-type State = { playing: boolean; run: number };
+type State = { playing: boolean; run: number; strip: boolean };
 
-let state: State = { playing: false, run: 0 };
+let state: State = { playing: false, run: 0, strip: false };
 const listeners = new Set<() => void>();
 
 export const SHOW_OFF_KEY = "an-show-off";
 
 /**
- * Pages where the show may play: the ones with the strip (it holds the stop
- * button). Left out on purpose: game screens (focus), the pieces (reading; some
- * are obituaries), Rock in Rio and the pages with their own layout (FAQ, legal…).
+ * Pages where the show may play, as long as the strip is there. Left out on
+ * purpose: game screens (focus), the pieces (reading; some are obituaries) and
+ * Rock in Rio (its own dark festival page).
  */
-const SHOW_ROUTE = /^\/(|servicos|noticias|programas(\/[^/]+)?|galeria(\/[^/]+)?|historias|kids(\/historias|\/jogos)?)\/?$/;
+const SHOW_ROUTE = /^\/(|servicos|noticias|programas(\/[^/]+)?|galeria(\/[^/]+)?|kids(\/historias|\/jogos)?)\/?$/;
 export const mayMoveOn = (pathname: string) => SHOW_ROUTE.test(pathname);
 
 export function setShow(playing: boolean) {
   if (playing === state.playing) return;
-  state = { playing, run: playing ? state.run + 1 : state.run };
+  state = { ...state, playing, run: playing ? state.run + 1 : state.run };
+  listeners.forEach((l) => l());
+}
+
+export function setStrip(strip: boolean) {
+  if (strip === state.strip) return;
+  state = { ...state, strip };
   listeners.forEach((l) => l());
 }
 

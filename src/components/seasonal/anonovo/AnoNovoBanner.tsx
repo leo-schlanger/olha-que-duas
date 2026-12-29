@@ -1,9 +1,10 @@
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { PartyPopper, Square, X } from "lucide-react";
+import { useSeasonClock } from "../clock";
 import { SparkleShape } from "./art";
-import { useSeasonClock } from "./clock";
 import { ANONOVO_BANNER_DISMISS_KEY, daysToNewYear, getAnoNovoPhase, type AnoNovoPhase } from "./isAnoNovoActive";
-import { mayMoveOn, prefersReducedMotion, rememberShowChoice, setShow, useShow } from "./showStore";
+import { mayMoveOn, prefersReducedMotion, rememberShowChoice, setShow, setStrip, useShow } from "./showStore";
 import "./anonovo.css";
 
 type Copy = { label: string; labelShort: string; short: string; long: string };
@@ -61,9 +62,13 @@ const AnoNovoBanner = ({ onClose }: { onClose: () => void }) => {
   const canPlay = !prefersReducedMotion() && mayMoveOn(pathname);
   const toggleLabel = playing ? "Parar a animação de Ano Novo" : "Repetir a animação de Ano Novo";
 
+  // The show needs its stop button on screen (AnoNovoOverlay).
+  useEffect(() => {
+    setStrip(true);
+    return () => setStrip(false);
+  }, []);
+
   const dismiss = () => {
-    // The stop button leaves with the strip, so the show stops too.
-    setShow(false);
     onClose();
     try {
       sessionStorage.setItem(ANONOVO_BANNER_DISMISS_KEY, "1");

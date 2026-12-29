@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { siteConfig } from "@/config/site";
@@ -113,10 +114,10 @@ describe("end of the window with the tab left open", () => {
       reserveStrip(path);
       return barVar();
     };
-    for (const p of ["/", "/servicos", "/programas", "/programas/receitas/x", "/noticias/x", "/kids", "/kids/jogos/quiz"]) {
+    for (const p of ["/", "/servicos", "/programas", "/programas/receitas/x", "/noticias/x", "/galeria/x", "/rockinrio", "/kids", "/kids/historias", "/kids/jogos", "/kids/jogos/quiz"]) {
       expect(booked(p), p).toBe(ANONOVO_BAR_H);
     }
-    for (const p of ["/faq", "/privacidade", "/termos", "/newsletter", "/auditoria-gratuita", "/nao-existe"]) {
+    for (const p of ["/faq", "/privacidade", "/termos", "/newsletter", "/auditoria-gratuita", "/nao-existe", "/historias", "/kids/karaoke", "/kids/jogos/x", "/programas/a/b/c", "/noticias/a/b"]) {
       expect(booked(p), p).toBe("");
     }
     vi.setSystemTime(new Date("2027-01-03T00:00:00Z"));
@@ -170,6 +171,12 @@ describe("show (confetti and moving fireworks)", () => {
     expect(confetti(container)).not.toBeNull();
   });
 
+  it("does not start where there is no strip (404, FAQ), whatever the address", () => {
+    const { container } = at("/", <AnoNovoOverlay />);
+    expect(confetti(container)).toBeNull();
+    expect(root.dataset.anShow).toBeUndefined();
+  });
+
   it.each(["/", "/servicos", "/noticias", "/programas", "/programas/receitas", "/galeria", "/kids", "/kids/jogos"])("plays on %s", (path) => {
     expect(confetti(both(path).container)).not.toBeNull();
   });
@@ -182,7 +189,17 @@ describe("show (confetti and moving fireworks)", () => {
   });
 
   it("closing the strip also stops it (the stop button goes away)", () => {
-    const { container } = both("/");
+    const Page = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          {open && <AnoNovoBanner onClose={() => setOpen(false)} />}
+          <AnoNovoOverlay />
+        </>
+      );
+    };
+    const { container } = at("/", <Page />);
+    expect(confetti(container)).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Fechar mensagem de Ano Novo" }));
     expect(confetti(container)).toBeNull();
   });

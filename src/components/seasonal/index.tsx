@@ -13,7 +13,7 @@ import {
   AnoNovoOverlaySlot,
   ANONOVO_LOGOS,
 } from "./anonovo";
-import { useSeasonClock } from "./anonovo/clock";
+import { useSeasonClock } from "./clock";
 import {
   HalloweenBannerSlot,
   HalloweenFooterSlot,
