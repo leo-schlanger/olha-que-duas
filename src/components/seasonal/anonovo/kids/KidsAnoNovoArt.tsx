@@ -14,10 +14,11 @@ const SKY = "linear-gradient(180deg, #0f1230 0%, #1c1f55 45%, #41307a 80%, #6b3a
 const GLOW =
   "radial-gradient(60% 50% at 20% 30%, rgba(242, 193, 78, 0.24), transparent 70%), radial-gradient(50% 45% at 82% 22%, rgba(255, 122, 156, 0.22), transparent 70%)";
 
+// Only the top strip and the side edges: a 5 px dot touching a letter reads as an accent («Duaş»).
 const STARS: [number, number, number][] = [
-  [6, 12, 3], [14, 30, 2], [22, 8, 2.5], [31, 22, 2], [41, 6, 3], [48, 34, 2], [57, 14, 2.5],
-  [66, 28, 2], [74, 9, 2], [83, 36, 2.5], [92, 18, 3], [9, 48, 2], [27, 54, 2.5], [38, 44, 2],
-  [62, 50, 2], [79, 58, 2.5], [95, 46, 2], [52, 62, 2], [18, 70, 2], [88, 72, 2],
+  [6, 9, 3], [14, 5, 2], [22, 8, 2.5], [31, 4, 2], [41, 6, 3], [48, 3, 2], [57, 7, 2.5],
+  [66, 4, 2], [74, 9, 2], [83, 5, 2.5], [92, 8, 3], [2, 24, 2], [97.5, 30, 2.5], [2.5, 44, 2],
+  [97, 52, 2], [1.5, 62, 2.5], [98, 70, 2], [2, 76, 2],
 ];
 
 type SkyBurst = { c: string; color: string; tip?: string; d: number };
