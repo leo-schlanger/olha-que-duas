@@ -1,0 +1,136 @@
+/* Seasonal: Ano Novo. Loaded only inside the lazy chunks. */
+
+/* ── Confetti (AnoNovoOverlay) ───────────────────────────────────────────
+ * Three tiled layers moved with transform only (compositor, no layout). Tile
+ * heights divide the fall distance (480 px), so the loop is seamless. The
+ * wrapper fades out after ~18 s (WCAG 2.2.2) and the strip button stops or
+ * replays it. Off with prefers-reduced-motion (also in JS). z-index 5 keeps it
+ * behind the header and behind every z-10 content block. */
+.an-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  animation: an-life 18s linear 1 both;
+}
+.an-confetti-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% + 480px);
+  will-change: transform;
+}
+.an-confetti-a {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='480'%3E%3Cg stroke-width='.6' stroke='%237a5510' stroke-opacity='.45'%3E%3Crect x='40' y='60' width='9' height='5' fill='%23f2c14e' transform='rotate(28 44 62)'/%3E%3Crect x='210' y='30' width='8' height='5' fill='%23c9c8c4' transform='rotate(-35 214 32)'/%3E%3Crect x='300' y='170' width='9' height='5' fill='%23b3121b' transform='rotate(62 304 172)'/%3E%3Crect x='120' y='220' width='9' height='5' fill='%23fadf82' transform='rotate(-14 124 222)'/%3E%3Crect x='250' y='330' width='8' height='5' fill='%23f2c14e' transform='rotate(44 254 332)'/%3E%3Crect x='60' y='400' width='8' height='5' fill='%23c9c8c4' transform='rotate(75 64 402)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 360px 480px;
+  animation: an-fall 9s linear infinite;
+}
+.an-confetti-b {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='240'%3E%3Ccircle cx='30' cy='40' r='2' fill='%23cfab56'/%3E%3Ccircle cx='170' cy='90' r='1.7' fill='%23c9c8c4'/%3E%3Ccircle cx='90' cy='160' r='2' fill='%23f2c14e'/%3E%3Ccircle cx='240' cy='205' r='1.7' fill='%23cfab56'/%3E%3C/svg%3E");
+  background-size: 280px 240px;
+  animation: an-fall 14s linear infinite;
+}
+.an-confetti-c {
+  display: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='480'%3E%3Cg fill='none' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M90 90q7 4 0 9t0 9 0 9' stroke='%23cfab56'/%3E%3Cpath d='M400 300q-7 4 0 9t0 9 0 9' stroke='%23aeada9'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 520px 480px;
+  animation: an-fall 7.5s linear infinite;
+}
+@media (min-width: 768px) {
+  .an-confetti-c { display: block; }
+}
+@keyframes an-fall {
+  from { transform: translate3d(0, -480px, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+@keyframes an-life {
+  0%   { opacity: 0; }
+  6%   { opacity: 0.9; }
+  78%  { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* ── Fireworks ──
+ * At rest every burst is drawn open. During the show (<html data-an-show>) each
+ * one fades, closes and opens again three times, slowly (no flashing), and ends
+ * exactly where it rests. Delay per burst comes inline. */
+.an-burst { transform-origin: 50% 48%; }
+html[data-an-show="on"] .an-burst { animation: an-burst 5s cubic-bezier(0.2, 0.7, 0.3, 1) 3; }
+@keyframes an-burst {
+  0%   { opacity: 1; transform: scale(1); }
+  16%  { opacity: 0; transform: scale(1.05); }
+  17%  { opacity: 0; transform: scale(0.12); }
+  55%, 100% { opacity: 1; transform: scale(1); }
+}
+@keyframes an-pop {
+  0%   { transform: translateY(18px) scale(0.85); opacity: 0; }
+  60%  { transform: translateY(-4px) scale(1.03); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.an-pop { animation: an-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 1 both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .an-confetti,
+  .an-confetti-layer,
+  .an-pop,
+  html[data-an-show="on"] .an-burst {
+    animation: none !important;
+  }
+}
+
+/* ── Announcement strip: black band, wine glow, gold rim and faint confetti ── */
+.an-banner {
+  background-color: #14100e;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='40'%3E%3Cg fill-opacity='.3'%3E%3Crect x='16' y='6' width='7' height='4' fill='%23f2c14e' transform='rotate(30 19 8)'/%3E%3Crect x='70' y='29' width='7' height='4' fill='%23c9c8c4' transform='rotate(-24 73 31)'/%3E%3Crect x='128' y='5' width='7' height='4' fill='%23c9c8c4' transform='rotate(58 131 7)'/%3E%3Crect x='182' y='28' width='7' height='4' fill='%23f2c14e' transform='rotate(12 185 30)'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(90deg, #14100e 0%, #3f0a0f 50%, #14100e 100%);
+  background-size: 220px 40px, 100% 100%;
+  box-shadow: inset 0 -2px 0 #cfab56;
+}
+
+/* ── Dark page heroes (Notícias, Galeria) ──
+ * Fireworks at both sides of the centred text, as background images: they stay
+ * inside the section's own top padding on phones and in the free side bands
+ * from lg (the text block is at most 56rem wide and centred). */
+html[data-season="anonovo"] main.flex-1 > section[class*="from-charcoal"]:first-child {
+  --an-burst-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke-linecap='round'%3E%3Cpath stroke='%23f2c14e' stroke-opacity='.8' stroke-width='1.7' d='M126 96Q157 96 188 104M124 106Q145 115 170 132M118 114Q140 136 162 166M110 120Q119 141 129 173M100 122Q100 153 100 192M90 120Q81 141 71 173M82 114Q60 136 38 166M76 106Q55 115 30 132M74 96Q43 96 12 104M76 86Q55 77 30 74M82 78Q60 56 38 42M90 72Q81 51 71 33M100 70Q100 39 100 16M110 72Q119 51 129 33M118 78Q140 56 162 42M124 86Q145 77 170 74M110 99Q128 105 144 114M106 104Q115 117 123 132M100 106Q100 126 100 146M94 104Q85 117 77 132M90 99Q72 105 56 114M90 93Q76 88 62 87M94 88Q82 72 73 63M100 86Q100 70 100 60M106 88Q118 72 127 63M110 93Q124 88 138 87'/%3E%3Cpath stroke='%23fbf4e4' stroke-width='4.4' d='M188 104h0M170 132h0M162 166h0M129 173h0M100 192h0M71 173h0M38 166h0M30 132h0M12 104h0M30 74h0M38 42h0M71 33h0M100 16h0M129 33h0M162 42h0M170 74h0M144 114h0M123 132h0M100 146h0M77 132h0M56 114h0M62 87h0M73 63h0M100 60h0M127 63h0M138 87h0'/%3E%3C/svg%3E");
+  --an-burst-silver: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke-linecap='round'%3E%3Cpath stroke='%23c9c8c4' stroke-opacity='.8' stroke-width='1.7' d='M126 96Q157 96 188 104M124 106Q145 115 170 132M118 114Q140 136 162 166M110 120Q119 141 129 173M100 122Q100 153 100 192M90 120Q81 141 71 173M82 114Q60 136 38 166M76 106Q55 115 30 132M74 96Q43 96 12 104M76 86Q55 77 30 74M82 78Q60 56 38 42M90 72Q81 51 71 33M100 70Q100 39 100 16M110 72Q119 51 129 33M118 78Q140 56 162 42M124 86Q145 77 170 74M110 99Q128 105 144 114M106 104Q115 117 123 132M100 106Q100 126 100 146M94 104Q85 117 77 132M90 99Q72 105 56 114M90 93Q76 88 62 87M94 88Q82 72 73 63M100 86Q100 70 100 60M106 88Q118 72 127 63M110 93Q124 88 138 87'/%3E%3Cpath stroke='%23fbf4e4' stroke-width='4.4' d='M188 104h0M170 132h0M162 166h0M129 173h0M100 192h0M71 173h0M38 166h0M30 132h0M12 104h0M30 74h0M38 42h0M71 33h0M100 16h0M129 33h0M162 42h0M170 74h0M144 114h0M123 132h0M100 146h0M77 132h0M56 114h0M62 87h0M73 63h0M100 60h0M127 63h0M138 87h0'/%3E%3C/svg%3E");
+  background-image:
+    linear-gradient(0deg, hsl(var(--background)) 2px, transparent 2px), /* hides the seam under the wave */
+    var(--an-burst-gold),
+    var(--an-burst-silver),
+    radial-gradient(60% 80% at 50% 120%, rgba(242, 193, 78, 0.28) 0%, transparent 70%),
+    linear-gradient(180deg, #14100e 0%, #2a070c 45%, #5a0b11 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 120px 120px, 100px 100px, 100% 100%, 100% 100%;
+  background-position: 0 0, -14px -46px, calc(100% + 10px) -36px, 0 0, 0 0;
+}
+@media (min-width: 1024px) {
+  html[data-season="anonovo"] main.flex-1 > section[class*="from-charcoal"]:first-child {
+    background-size: 100% 100%, 168px 168px, 150px 150px, 100% 100%, 100% 100%;
+    background-position: 0 0, 1% 46px, 99% 90px, 0 0, 0 0;
+  }
+}
+@media (min-width: 1280px) {
+  html[data-season="anonovo"] main.flex-1 > section[class*="from-charcoal"]:first-child {
+    background-size: 100% 100%, 250px 250px, 220px 220px, 100% 100%, 100% 100%;
+    background-position: 0 0, 2% 50px, 98% 100px, 0 0, 0 0;
+  }
+}
+
+/* ── Programas (hub and program pages) ──
+ * Falling confetti drawn in the side margins, only where they exist (from
+ * 1400 px the content is 1232 px wide). Not on the pieces: some are obituaries. */
+@media (min-width: 1400px) {
+  html[data-season="anonovo"] main#main-content.pt-24:has(> section.container) {
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='520'%3E%3Cg%3E%3Crect x='14' y='30' width='10' height='6' fill='%23e0ac35' transform='rotate(28 19 33)'/%3E%3Crect x='40' y='84' width='10' height='6' fill='%23b3121b' transform='rotate(-34 45 87)'/%3E%3Crect x='10' y='150' width='10' height='6' fill='%23aeada9' transform='rotate(62 15 153)'/%3E%3Crect x='42' y='236' width='10' height='6' fill='%23e0ac35' transform='rotate(-16 47 239)'/%3E%3Crect x='16' y='330' width='10' height='6' fill='%23790d14' transform='rotate(40 21 333)'/%3E%3Crect x='44' y='404' width='10' height='6' fill='%23aeada9' transform='rotate(-58 49 407)'/%3E%3Crect x='14' y='470' width='10' height='6' fill='%23e0ac35' transform='rotate(12 19 473)'/%3E%3C/g%3E%3Cg fill='none' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M30 178q-9 5 0 11t0 11 0 11' stroke='%23cfab56'/%3E%3Cpath d='M34 350q9 5 0 11t0 11 0 11' stroke='%23b3121b'/%3E%3C/g%3E%3Cg fill='%23cfab56'%3E%3Ccircle cx='46' cy='34' r='2.6'/%3E%3Ccircle cx='22' cy='112' r='2.6'/%3E%3Ccircle cx='20' cy='272' r='2.6'/%3E%3Ccircle cx='50' cy='310' r='2.6'/%3E%3Ccircle cx='22' cy='428' r='2.6'/%3E%3C/g%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='460'%3E%3Crect x='38' y='20' width='10' height='6' fill='%23aeada9' transform='rotate(38 43 23)'/%3E%3Crect x='12' y='78' width='10' height='6' fill='%23e0ac35' transform='rotate(-24 17 81)'/%3E%3Crect x='42' y='190' width='10' height='6' fill='%23b3121b' transform='rotate(52 47 193)'/%3E%3Crect x='14' y='262' width='10' height='6' fill='%23e0ac35' transform='rotate(-46 19 265)'/%3E%3Crect x='40' y='340' width='10' height='6' fill='%23aeada9' transform='rotate(18 45 343)'/%3E%3Crect x='14' y='414' width='10' height='6' fill='%23790d14' transform='rotate(70 19 417)'/%3E%3Cg fill='none' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 110q9 5 0 11t0 11 0 11' stroke='%23cfab56'/%3E%3Cpath d='M30 286q-9 5 0 11t0 11 0 11' stroke='%23cfab56'/%3E%3C/g%3E%3Cg fill='%23cfab56'%3E%3Ccircle cx='18' cy='44' r='2.6'/%3E%3Ccircle cx='46' cy='232' r='2.6'/%3E%3Ccircle cx='26' cy='378' r='2.6'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg, rgba(242, 193, 78, 0.34) 0, transparent 460px);
+    background-repeat: repeat-y, repeat-y, no-repeat;
+    background-position: 10px 120px, calc(100% - 10px) 160px, 0 0;
+  }
+}

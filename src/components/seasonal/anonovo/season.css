@@ -1,0 +1,262 @@
+/*
+ * New Year season tokens. Inert unless <html data-season="anonovo">,
+ * which index.tsx sets only inside siteConfig.anonovo's window.
+ * Palette measured on the client's medallion (contrast WCAG 2.x):
+ *   preto        #14100e  header, footer, hero night; champanhe on it 17.3:1, dourado 11.3:1
+ *   noite        #2a070c  wine black; champanhe 16.9:1
+ *   bordo        #3f0a0f  dark sections; champanhe 15.2:1, dourado 9.9:1
+ *   bordo-vivo   #790d14  brand colour on light: 11.2:1 on white; dourado on it 6.7:1
+ *   vermelho     #b3121b  hover and red cards; champanhe on it 6.3:1 (never gold text)
+ *   dourado      #f2c14e  action and highlight on night, dark ink on it 11:1
+ *   ouro-velho   #cfab56  rims and hairlines only
+ *   ouro-texto   #7a5510  gold as text on light, 6.1:1 on champanhe
+ *   prata / champanhe  #c9c8c4 / #fbf4e4
+ */
+
+html[data-season="anonovo"] {
+  --an-preto: 20 18% 7%;
+  --an-noite: 351 71% 10%;
+  --an-bordo: 354 73% 14%;
+  --an-bordo-vivo: 356 81% 26%;
+  --an-vermelho: 357 82% 39%;
+  --an-dourado: 42 86% 63%;
+  --an-dourado-claro: 47 92% 75%;
+  --an-ouro-velho: 42 56% 57%;
+  --an-prata: 48 4% 78%;
+  --an-champanhe: 42 74% 94%;
+
+  /* light zones (default page body): champagne paper, warm black ink, wine */
+  --tinta: var(--an-preto);
+  --vermelho: var(--an-bordo-vivo);
+  --vermelho-soft: var(--an-vermelho);
+  --vermelho-forte: var(--an-bordo-vivo);
+  --amarelo: var(--an-dourado);
+  --amarelo-soft: var(--an-dourado-claro);
+  --beige-light: 44 78% 95%;
+  --beige: 43 62% 90%;
+  --beige-medium: 42 48% 80%;
+  --beige-warm: 42 40% 66%;
+  --beige-dark: var(--an-noite);
+  --charcoal: 20 24% 8%; /* text-charcoal/60 on white stays ≥ 4.5:1 */
+  --warm-gray: 30 10% 36%;
+  --background: 45 85% 97%;
+  --foreground: 20 22% 12%;
+  --card: 45 100% 99%;
+  --card-foreground: 20 22% 12%;
+  --popover: 45 100% 99%;
+  --popover-foreground: 20 22% 12%;
+  --primary: var(--an-bordo-vivo);
+  --primary-foreground: var(--an-champanhe);
+  --secondary: var(--an-dourado);
+  --secondary-foreground: var(--an-preto);
+  --muted: 43 55% 90%;
+  --muted-foreground: 28 14% 30%;
+  --accent: 43 65% 91%;
+  --accent-foreground: 20 22% 12%;
+  --border: 42 45% 80%;
+  --input: 42 35% 72%;
+  --ring: var(--an-bordo-vivo);
+}
+
+html[data-season="anonovo"] ::selection {
+  background: hsl(var(--an-dourado));
+  color: hsl(var(--an-preto));
+}
+
+/* ── Night zones: header, home hero, footer and the site's dark sections ──
+ * Wine text would vanish on black, so "vermelho" becomes gold there and
+ * filled gold gets dark ink. */
+html[data-season="anonovo"] :is(.hw-header, #inicio, .hw-footer, #radio, #podcast, #app, #dedicatorias, [class*="from-charcoal"], [class*="from-beige-dark"], .bg-charcoal, .bg-beige-dark) {
+  --vermelho: var(--an-dourado);
+  --vermelho-soft: var(--an-dourado-claro);
+  --vermelho-forte: var(--an-dourado);
+  --primary: var(--an-dourado);
+  --primary-foreground: var(--an-preto);
+  --ring: var(--an-dourado);
+}
+html[data-season="anonovo"] :is(.hw-header, #inicio, .hw-footer, #radio, #podcast, #app, #dedicatorias, [class*="from-charcoal"], [class*="from-beige-dark"], .bg-charcoal, .bg-beige-dark) :is(.bg-vermelho, .btn-primary-glow, .bg-primary),
+html[data-season="anonovo"] :is(.hw-header, #inicio, .hw-footer, #radio, #podcast, #app, #dedicatorias, [class*="from-charcoal"], [class*="from-beige-dark"], .bg-charcoal, .bg-beige-dark) :is(.bg-vermelho, .btn-primary-glow, .bg-primary) :is([class*="text-cream"], [class*="text-white"]),
+html[data-season="anonovo"] .hw-header .hover\:text-white:hover {
+  color: hsl(var(--an-preto));
+}
+
+/* Red gradient cards on night (radio player, podcast "Novos Episódios") are
+ * drawn for light text: logo red, never the brighter one (4.4:1). */
+html[data-season="anonovo"] :is(.hw-header, #inicio, .hw-footer, #radio, #podcast, #app, #dedicatorias, [class*="from-charcoal"], [class*="from-beige-dark"], .bg-charcoal, .bg-beige-dark) .from-vermelho {
+  --vermelho: var(--an-vermelho);
+  --vermelho-soft: var(--an-bordo-vivo);
+}
+
+/* Header: the gold "Especiais" link was tuned for a light bar. */
+html[data-season="anonovo"] .hw-header .text-\[\#7a5b16\] {
+  color: hsl(var(--an-dourado));
+}
+html[data-season="anonovo"] .hw-header .hover\:text-\[\#5c4310\]:hover {
+  color: hsl(var(--an-dourado-claro));
+}
+
+/* On the night zones where charcoal is TEXT (header, hero), swap to champagne. */
+html[data-season="anonovo"] .hw-header,
+html[data-season="anonovo"] #inicio {
+  --charcoal: var(--an-champanhe);
+  --foreground: var(--an-champanhe);
+  --background: var(--an-preto);
+  --card: 18 20% 12%;
+  --muted: 18 18% 17%;
+  --muted-foreground: 42 25% 80%;
+  --border: 42 30% 30%;
+  --accent: 18 18% 19%;
+  --accent-foreground: var(--an-champanhe);
+}
+html[data-season="anonovo"] #inicio :is(.from-amarelo, .from-charcoal\/60) {
+  --charcoal: var(--an-preto);
+}
+
+/* Header is black on every page during the season, with a gold rim. */
+html[data-season="anonovo"] .hw-header {
+  background-color: hsl(var(--an-preto) / 0.96);
+  box-shadow: inset 0 -2px 0 hsl(var(--an-ouro-velho) / 0.8), 0 12px 30px -12px hsl(var(--an-preto) / 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Home hero: black sky, wine horizon lit by the fireworks. */
+html[data-season="anonovo"] .bg-hero-gradient {
+  background:
+    radial-gradient(70% 34% at 50% 100%, hsl(var(--an-dourado) / 0.34) 0%, transparent 100%),
+    radial-gradient(45% 40% at 88% 22%, hsl(var(--an-dourado) / 0.16) 0%, transparent 70%),
+    radial-gradient(45% 40% at 4% 60%, hsl(var(--an-vermelho) / 0.28) 0%, transparent 70%),
+    linear-gradient(180deg, hsl(var(--an-preto)) 0%, hsl(var(--an-noite)) 42%, hsl(var(--an-bordo)) 72%, hsl(var(--an-bordo-vivo)) 100%);
+}
+
+/* The seasonal header is opaque (the normal one is clear at the top), so pages
+ * need the same offsets as in the Natal theme (../natal/season.css):
+ * - main#main-content.pt-24 starts with chips on the light page: 14 px more;
+ * - main.flex-1.pt-24 opens with a coloured hero: start right under the header. */
+html[data-season="anonovo"] {
+  scroll-padding-top: calc(var(--seasonal-bar-h, 0px) + 14px);
+}
+html[data-season="anonovo"] main#main-content.pt-24 { padding-top: calc(6rem + 14px); }
+html[data-season="anonovo"] main.flex-1.pt-24 { padding-top: 5.5rem; }
+@media (min-width: 768px) {
+  html[data-season="anonovo"] main#main-content.pt-24.md\:pt-28 { padding-top: calc(7rem + 14px); }
+  html[data-season="anonovo"] main.flex-1.pt-24.md\:pt-28 { padding-top: 7rem; }
+}
+
+/* River and fireworks take the bottom of the hero: content ends above them. */
+html[data-season="anonovo"] #inicio .hero-inner {
+  padding-bottom: 15.5rem;
+}
+@media (min-width: 768px) {
+  html[data-season="anonovo"] #inicio .hero-inner { padding-bottom: 22rem; }
+}
+/* Photo in a gold frame, like the rim of the medallion. */
+html[data-season="anonovo"] #inicio .hero-inner .rounded-3xl.overflow-hidden {
+  box-shadow: 0 0 0 3px hsl(var(--an-ouro-velho)), 0 0 0 8px hsl(var(--an-preto)), 0 0 0 9px hsl(var(--an-ouro-velho) / 0.6), 0 24px 60px -12px hsl(var(--an-dourado) / 0.4);
+}
+/* The listen card is white inside the night hero: light-zone ink, gold frame. */
+html[data-season="anonovo"] #inicio .hero-listen {
+  --vermelho-forte: var(--an-bordo-vivo);
+  background-color: hsl(var(--an-champanhe));
+  box-shadow: 0 0 0 2px hsl(var(--an-dourado)), 0 14px 34px -10px hsl(var(--an-dourado) / 0.5);
+}
+
+/* Dark sections: black and wine, gold line on top. */
+html[data-season="anonovo"] #radio {
+  background-image: linear-gradient(180deg, hsl(var(--an-preto)) 0%, hsl(var(--an-bordo)) 100%);
+}
+html[data-season="anonovo"] #podcast {
+  background-image: linear-gradient(180deg, hsl(var(--an-noite)) 0%, hsl(var(--an-preto)) 60%, hsl(var(--an-noite)) 100%);
+}
+html[data-season="anonovo"] .hw-footer {
+  background-image: linear-gradient(180deg, hsl(var(--an-bordo)) 0%, hsl(var(--an-preto)) 70%);
+  box-shadow: inset 0 3px 0 hsl(var(--an-ouro-velho));
+}
+
+/* The player card fades to transparent (its `to-` token does not exist): wine behind it. */
+html[data-season="anonovo"] .from-vermelho.bg-card { background-color: hsl(var(--an-bordo-vivo)); }
+
+/* Serviços: warm black instead of the brown band, lit from below. */
+html[data-season="anonovo"] #inicio-servicos,
+html[data-season="anonovo"] #fale-connosco {
+  background-image: radial-gradient(70% 60% at 50% 118%, hsl(var(--an-dourado) / 0.3) 0%, transparent 100%), linear-gradient(180deg, hsl(var(--an-preto)) 0%, hsl(var(--an-noite)) 60%, hsl(var(--an-bordo)) 100%);
+}
+
+/* Programas pages paint their own cream: golden light from the top, gold rims. */
+html[data-season="anonovo"] main#main-content.pt-24 {
+  background-image: linear-gradient(180deg, hsl(var(--an-dourado) / 0.34) 0, transparent 460px);
+}
+html[data-season="anonovo"] main#main-content.pt-24 .border-\[\#1c0a10\]\/10 {
+  border-color: hsl(var(--an-ouro-velho) / 0.8);
+}
+
+/* Gradient brand text: wine to dark gold on light (both ≥ 6:1)… */
+html[data-season="anonovo"] .text-gradient-brand {
+  background-image: linear-gradient(135deg, hsl(var(--an-bordo-vivo)) 0%, hsl(var(--an-vermelho)) 45%, hsl(39 77% 27%) 100%);
+}
+/* …and gold to champagne on night. */
+html[data-season="anonovo"] :is(.hw-header, #inicio, .hw-footer, #radio, #podcast, #app, #dedicatorias, [class*="from-charcoal"], [class*="from-beige-dark"], .bg-charcoal, .bg-beige-dark) .text-gradient-brand {
+  background-image: linear-gradient(135deg, hsl(var(--an-dourado)) 0%, hsl(var(--an-dourado-claro)) 100%);
+}
+
+/* Primary buttons: black with gold lettering, like the bow on the logo. */
+html[data-season="anonovo"] .btn-primary-glow {
+  background-color: hsl(var(--an-preto));
+  color: hsl(var(--an-dourado-claro));
+  box-shadow: inset 0 0 0 1.5px hsl(var(--an-ouro-velho)), 0 10px 24px -10px hsl(var(--an-preto) / 0.6);
+}
+html[data-season="anonovo"] .btn-primary-glow:hover {
+  background-color: hsl(var(--an-bordo));
+}
+html[data-season="anonovo"] :is(.hw-header, #inicio, .hw-footer, #radio, #podcast, #app, #dedicatorias, [class*="from-charcoal"], [class*="from-beige-dark"], .bg-charcoal, .bg-beige-dark) .btn-primary-glow {
+  background-color: hsl(var(--an-dourado));
+  box-shadow: inset 0 0 0 1.5px hsl(var(--an-champanhe) / 0.7), 0 10px 26px -10px hsl(var(--an-dourado) / 0.6);
+}
+html[data-season="anonovo"] :is(.hw-header, #inicio, .hw-footer, #radio, #podcast, #app, #dedicatorias, [class*="from-charcoal"], [class*="from-beige-dark"], .bg-charcoal, .bg-beige-dark) .btn-primary-glow:hover {
+  background-color: hsl(var(--an-dourado-claro));
+}
+
+/* Cards: gold hairline and a gold edge on top. */
+html[data-season="anonovo"] :is(.rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-lg).border.bg-card:not([class*="bg-gradient"]) {
+  border-color: hsl(var(--an-ouro-velho) / 0.75);
+  box-shadow: inset 0 3px 0 hsl(var(--an-ouro-velho));
+}
+
+/* Confetti (z-index 5) falls behind the content, like in the hero and footer. */
+html[data-season="anonovo"] main > section > .container:not(.absolute):not(.z-10),
+html[data-season="anonovo"] main > section.container {
+  position: relative;
+  z-index: 6;
+}
+
+/* Dividers: gold hairline. */
+html[data-season="anonovo"] hr,
+html[data-season="anonovo"] [data-orientation="horizontal"][role="none"].bg-border {
+  border-color: hsl(var(--an-ouro-velho));
+  background-color: hsl(var(--an-ouro-velho));
+}
+
+/* Fine print on night: creme/30–50 is below AA; lift it. */
+html[data-season="anonovo"] :is(.hw-header, #inicio, .hw-footer, #radio, #podcast, #app, #dedicatorias, [class*="from-charcoal"], [class*="from-beige-dark"], .bg-charcoal, .bg-beige-dark) :is(.text-cream\/30, .text-cream\/40, .text-cream\/50) {
+  color: hsl(var(--cream) / 0.72);
+}
+
+/* ── Kids: what changes the layout ──
+ * Kept here and not in the lazy kids CSS, so the page does not move (CLS). */
+/* The sky ships at -z-10, behind the page background. Raise it instead of
+ * isolating the section: the confetti (z-index 5) then falls between the sky
+ * and the z-10 content, never over it. */
+.kids-scope[data-kids-season="anonovo"] .kh-sky { z-index: 0; }
+.kids-scope[data-kids-season="anonovo"] .kh-hero {
+  background: #0f1230;
+  /* room for the seasonal strip above the fixed header */
+  padding-top: 8.5rem;
+}
+@media (min-width: 768px) {
+  /* the hill is 12.5vw tall: buttons end above it and its balloons */
+  .kids-scope[data-kids-season="anonovo"] .kh-hero { padding-top: 9.5rem; padding-bottom: calc(12.5vw + 2.5rem); }
+}
+.kids-scope[data-kids-season="anonovo"] .kh-shell-content { padding-top: 8.5rem; }
+@media (min-width: 768px) {
+  .kids-scope[data-kids-season="anonovo"] .kh-shell-content { padding-top: 9.5rem; padding-bottom: calc(12.5vw + 2.5rem); }
+}

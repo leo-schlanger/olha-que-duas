@@ -4,6 +4,7 @@
  * classes; each season's kids CSS (lazy, with its art chunk) keys on
  * `[data-kids-season="<season>"]`.
  */
+import { KidsAnoNovoSlot } from "./anonovo/kids";
 import { KidsHalloweenSlot } from "./halloween/kids";
 import { KidsNatalSlot } from "./natal/kids";
 import type { Season } from "./activeSeason";
@@ -26,5 +27,6 @@ export const KidsSeasonSlot = (props: KidsSeasonPiece) => (
   <>
     <KidsHalloweenSlot {...props} />
     <KidsNatalSlot {...props} />
+    <KidsAnoNovoSlot {...props} />
   </>
 );

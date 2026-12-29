@@ -1,0 +1,148 @@
+/*
+ * Kids area in New Year mode. Everything is keyed on the wrapper
+ * `.kids-scope[data-kids-season="anonovo"]`, which only exists inside the
+ * window, and this file ships in the lazy art chunk.
+ * Inline styles in the pages need !important; Tailwind utilities do not.
+ * Contrast: #14100e on gold 11.3:1, white on #b3121b 7:1, #790d14 on white 11:1.
+ */
+
+.kids-scope[data-kids-season="anonovo"] {
+  --ka-night: #0f1230;
+  --ka-gold: #f2c14e;
+  --ka-gold-deep: #a87a1c;
+  --ka-red: #b3121b;
+  --ka-wine: #790d14;
+  --ka-ink: #14100e;
+  --ka-on-night: #fbf4e4;
+  --ka-confetti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40'%3E%3Crect x='8' y='6' width='9' height='5' rx='1' fill='%23f2c14e' transform='rotate(28 12 8)'/%3E%3Crect x='32' y='4' width='9' height='5' rx='1' fill='%23b3121b' transform='rotate(-30 36 6)'/%3E%3Crect x='44' y='22' width='9' height='5' rx='1' fill='%234fd1c5' transform='rotate(60 48 24)'/%3E%3Ccircle cx='25' cy='15' r='3' fill='%23ff7a9c'/%3E%3Ccircle cx='49' cy='11' r='2.5' fill='%23cfab56'/%3E%3Ccircle cx='37' cy='17' r='2' fill='%23f2c14e'/%3E%3C/svg%3E");
+}
+
+/* Pink labels on pale yellow/white were 4.27:1; wine is 11:1.
+ * Placed before the hook rules below so kh-title-1 / kh-pill-text still win. */
+.kids-scope[data-kids-season="anonovo"] .text-pink-600 { color: var(--ka-wine); }
+
+/* ---------- hero (/kids) ---------- */
+
+/* .kh-hero and .kh-shell-content paddings: ../season.css (loaded before the first paint). */
+
+.kids-scope[data-kids-season="anonovo"] .kh-sun,
+.kids-scope[data-kids-season="anonovo"] .kh-day-hill {
+  display: none;
+}
+
+/* Clouds become the thin smoke after the fireworks. */
+.kids-scope[data-kids-season="anonovo"] .kh-cloud { opacity: 0.16; }
+/* The lower hero clouds and dots sit behind the title and buttons at every width. */
+.kids-scope[data-kids-season="anonovo"] .kh-hero > svg.kh-cloud:nth-of-type(n + 3) { display: none; }
+.kids-scope[data-kids-season="anonovo"] .kh-hero > .kh-dot.top-\[60\%\] { display: none; }
+.kids-scope[data-kids-season="anonovo"] .kh-dot { color: var(--ka-gold); }
+.kids-scope[data-kids-season="anonovo"] .kh-dot:nth-of-type(even) { color: #ff7a9c; }
+
+.kids-scope[data-kids-season="anonovo"] .kh-pill {
+  border-color: var(--ka-gold);
+  box-shadow: 0 0 0 4px rgba(242, 193, 78, 0.3), 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+.kids-scope[data-kids-season="anonovo"] .kh-pill .kh-pill-text { color: var(--ka-wine); }
+
+.kids-scope[data-kids-season="anonovo"] .kh-title-1 { color: var(--ka-on-night); }
+.kids-scope[data-kids-season="anonovo"] .kh-title-2 {
+  background: linear-gradient(180deg, #fff3c4 0%, #f2c14e 55%, #e3a531 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  filter: drop-shadow(0 5px 0 rgba(15, 18, 48, 0.7)) !important;
+}
+.kids-scope[data-kids-season="anonovo"] .kh-sub { color: var(--ka-on-night); }
+.kids-scope[data-kids-season="anonovo"] .kh-sub svg { color: var(--ka-gold); }
+
+/* Buttons: gold with black ink, and logo red with white. */
+.kids-scope[data-kids-season="anonovo"] .kh-btn-primary {
+  background-color: var(--ka-gold);
+  color: var(--ka-ink);
+  box-shadow: 0 10px 0 var(--ka-gold-deep);
+}
+.kids-scope[data-kids-season="anonovo"] .kh-btn-primary:hover { background-color: #fadf82; box-shadow: 0 6px 0 var(--ka-gold-deep); }
+.kids-scope[data-kids-season="anonovo"] .kh-btn-secondary {
+  background-color: var(--ka-red);
+  color: #fff;
+  box-shadow: 0 10px 0 #5c0a10;
+}
+.kids-scope[data-kids-season="anonovo"] .kh-btn-secondary:hover { background-color: #990f17; box-shadow: 0 6px 0 #5c0a10; }
+.kids-scope[data-kids-season="anonovo"] .kh-btn-secondary svg { fill: var(--ka-gold); color: var(--ka-gold); }
+
+/* ---------- sections ---------- */
+
+.kids-scope[data-kids-season="anonovo"] .kh-cantinho {
+  background: linear-gradient(180deg, #fbf4e4 0, #fff6dc 170px, #fffaf0 100%) !important;
+}
+.kids-scope[data-kids-season="anonovo"] .kh-badge-solid { background-color: var(--ka-red); }
+.kids-scope[data-kids-season="anonovo"] .kh-accent { color: var(--ka-wine); }
+
+.kids-scope[data-kids-season="anonovo"] .kh-dedicatorias {
+  background: linear-gradient(180deg, #fffaf0 0%, #ffe9ef 35%, #e4f6f4 70%, #fffaf0 100%) !important;
+}
+
+.kids-scope[data-kids-season="anonovo"] .kh-mundo {
+  position: relative;
+  background-image: linear-gradient(180deg, #ffe7a8 0, #fff1cc 160px, #fffaf0 100%);
+}
+.kids-scope[data-kids-season="anonovo"] .kh-mundo .kh-on-dark-pill {
+  background-color: var(--ka-ink);
+  border-color: var(--ka-gold);
+}
+.kids-scope[data-kids-season="anonovo"] .kh-mundo .kh-on-dark-pill span,
+.kids-scope[data-kids-season="anonovo"] .kh-mundo .kh-on-dark-pill svg { color: var(--ka-gold); }
+
+/* Cards: gold border, confetti in the corner. */
+.kids-scope[data-kids-season="anonovo"] .kh-card {
+  border-color: var(--ka-gold);
+  box-shadow: 0 10px 0 rgba(168, 122, 28, 0.28), 0 18px 30px rgba(20, 16, 14, 0.12);
+}
+.kids-scope[data-kids-season="anonovo"] .kh-card:hover { border-color: var(--ka-red); }
+.kids-scope[data-kids-season="anonovo"] .kh-card::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 62px;
+  height: 44px;
+  background: var(--ka-confetti) no-repeat top right / contain;
+  pointer-events: none;
+}
+.kids-scope[data-kids-season="anonovo"] .kh-grid > :nth-child(4n + 1) .kh-card-icon { background-image: linear-gradient(135deg, #da2a24, #790d14); }
+.kids-scope[data-kids-season="anonovo"] .kh-grid > :nth-child(4n + 2) .kh-card-icon { background-image: linear-gradient(135deg, #b98a26, #7a5510); }
+.kids-scope[data-kids-season="anonovo"] .kh-grid > :nth-child(4n + 3) .kh-card-icon { background-image: linear-gradient(135deg, #2f9c94, #14605b); }
+.kids-scope[data-kids-season="anonovo"] .kh-grid > :nth-child(4n + 4) .kh-card-icon { background-image: linear-gradient(135deg, #41307a, #0f1230); }
+
+.kids-scope[data-kids-season="anonovo"] .kh-cta {
+  background: linear-gradient(135deg, #0f1230 0%, #41307a 55%, #790d14 100%) !important;
+}
+
+/* ---------- games (KidsGameShell) ---------- */
+
+.kids-scope[data-kids-season="anonovo"].kh-shell { background-color: var(--ka-night); }
+.kids-scope[data-kids-season="anonovo"] .kh-on-sky { color: var(--ka-on-night); }
+.kids-scope[data-kids-season="anonovo"] .kh-on-sky-accent { color: var(--ka-gold); }
+.kids-scope[data-kids-season="anonovo"] .kh-game-card { border-color: var(--ka-gold); }
+
+/* ---------- motion ---------- */
+/* Decor only, finite, and only during the show (the strip button stops it; the
+ * overlay never sets data-an-show on game screens, on the pieces or with reduced motion).
+ * Same names as the other kids files: only one is ever loaded per season. */
+
+@keyframes kh-twinkle {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.7); }
+}
+@keyframes kh-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+html[data-an-show="on"] .kids-scope[data-kids-season="anonovo"] .kh-twinkle { animation: kh-twinkle 3.6s ease-in-out 0s 4; }
+html[data-an-show="on"] .kids-scope[data-kids-season="anonovo"] .kh-float { animation: kh-float 4s ease-in-out 0.8s 3; }
+html[data-an-show="on"] .kids-scope[data-kids-season="anonovo"] .kh-float-late { animation-delay: 1.8s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-an-show="on"] .kids-scope[data-kids-season="anonovo"] :is(.kh-twinkle, .kh-float) {
+    animation: none !important;
+  }
+}

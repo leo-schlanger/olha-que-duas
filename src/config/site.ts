@@ -162,6 +162,14 @@ export const siteConfig = {
     end: "2026-12-27T00:00:00+00:00",
     christmas: "2026-12-25T00:00:00+00:00",
   },
+  // Ano Novo — tema sazonal (src/components/seasonal/anonovo/).
+  // Janela [start, end): o dia 2/1 inteiro ainda é de festa. Lisboa em WET = UTC.
+  anonovo: {
+    enabled: true,
+    start: "2026-12-29T00:00:00+00:00",
+    end: "2027-01-03T00:00:00+00:00",
+    newYear: "2027-01-01T00:00:00+00:00",
+  },
   // Homenagem (luto) — faixa sóbria no topo da home a ligar à peça (src/components/homenagem/).
   // Janela [start, end) em UTC, desliga sozinha; enabled:false desliga já. Lisboa em WET = UTC.
   homenagem: {

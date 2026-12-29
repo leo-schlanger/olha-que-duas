@@ -4,8 +4,16 @@
  * every season's slot, and only the active one paints anything. To remove a
  * season, delete its folder and its lines here and in ./kids.tsx.
  */
-import { useState } from "react";
 import { activeSeason, type Season } from "./activeSeason";
+import {
+  AnoNovoBannerSlot,
+  AnoNovoFooterSlot,
+  AnoNovoHeroSlot,
+  AnoNovoKidsSlot,
+  AnoNovoOverlaySlot,
+  ANONOVO_LOGOS,
+} from "./anonovo";
+import { useSeasonClock } from "./anonovo/clock";
 import {
   HalloweenBannerSlot,
   HalloweenFooterSlot,
@@ -30,12 +38,12 @@ export type SeasonalLogoSet = { src: string; srcSet: string; webpSrcSet: string 
 const LOGOS: Record<Season, { single: string; kids: string; set: SeasonalLogoSet; compact?: SeasonalLogoSet }> = {
   halloween: HALLOWEEN_LOGOS,
   natal: NATAL_LOGOS,
+  anonovo: ANONOVO_LOGOS,
 };
 
-/** Active season, read once per mount (no flicker on re-render). */
+/** Active season. Follows the clock: a tab open past the end goes back to normal. */
 export function useSeason(): Season | null {
-  const [season] = useState(() => activeSeason(new Date()));
-  return season;
+  return useSeasonClock(activeSeason);
 }
 
 /** Seasonal logo URL (Kids pages, single <img>); the fallback outside any season. */
@@ -75,7 +83,7 @@ export function seasonalHeroImage(now: Date = new Date()): SeasonalHeroImage | n
   return (season && HERO_IMAGES[season]) || null;
 }
 
-/** Seasonal home hero photo, read once per mount; null outside a season. */
+/** Seasonal home hero photo; null outside a season. */
 export function useSeasonalHeroImage(): SeasonalHeroImage | null {
   const season = useSeason();
   return (season && HERO_IMAGES[season]) || null;
@@ -86,6 +94,7 @@ export const SeasonalBannerSlot = () => (
   <>
     <HalloweenBannerSlot />
     <NatalBannerSlot />
+    <AnoNovoBannerSlot />
   </>
 );
 
@@ -94,6 +103,7 @@ export const SeasonalOverlaySlot = () => (
   <>
     <HalloweenOverlaySlot />
     <NatalOverlaySlot />
+    <AnoNovoOverlaySlot />
   </>
 );
 
@@ -102,6 +112,7 @@ export const SeasonalHeroSlot = () => (
   <>
     <HalloweenHeroSlot />
     <NatalHeroSlot />
+    <AnoNovoHeroSlot />
   </>
 );
 
@@ -110,6 +121,7 @@ export const SeasonalFooterSlot = () => (
   <>
     <HalloweenFooterSlot />
     <NatalFooterSlot />
+    <AnoNovoFooterSlot />
   </>
 );
 
@@ -118,5 +130,6 @@ export const SeasonalKidsAccentSlot = ({ variant }: { variant: "patch" | "sky" }
   <>
     <HalloweenKidsSlot variant={variant} />
     <NatalKidsSlot variant={variant} />
+    <AnoNovoKidsSlot variant={variant} />
   </>
 );
