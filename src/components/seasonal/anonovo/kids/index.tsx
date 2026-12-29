@@ -3,12 +3,13 @@
  * null and the art chunk (SVG + kids-anonovo.css) is never requested.
  * Pages add kh-* hook classes; kids-anonovo.css keys on data-kids-season="anonovo".
  */
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { useSeasonClock } from "../../clock";
 import { isAnoNovoActive } from "../isAnoNovoActive";
+import { optionalLazy } from "../optionalLazy";
 import type { KidsAnoNovoPiece } from "./KidsAnoNovoArt";
 
-const Art = lazy(() => import("./KidsAnoNovoArt"));
+const Art = optionalLazy(() => import("./KidsAnoNovoArt"));
 
 export function KidsAnoNovoSlot(props: KidsAnoNovoPiece) {
   const active = useSeasonClock(isAnoNovoActive);

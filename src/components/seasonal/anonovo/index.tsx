@@ -8,9 +8,10 @@
  * To remove the theme: delete this folder, src/assets/seasonal/anonovo/,
  * siteConfig.anonovo and its lines in ../activeSeason.ts, ../index.tsx and ../kids.tsx.
  */
-import { lazy, Suspense, useLayoutEffect, useState } from "react";
+import { Suspense, useLayoutEffect, useState } from "react";
 import { subscribeSeasonClock, useSeasonClock } from "../clock";
 import { isAnoNovoActive, ANONOVO_BANNER_DISMISS_KEY } from "./isAnoNovoActive";
+import { optionalLazy } from "./optionalLazy";
 import "./season.css";
 // Medallion logo (client art, 29/12): cut with alpha, one file per size.
 import logo64 from "@/assets/seasonal/anonovo/logo-anonovo-64.webp";
@@ -30,11 +31,13 @@ import compact128 from "@/assets/seasonal/anonovo/logo-anonovo-compacto-128.webp
 import compact192 from "@/assets/seasonal/anonovo/logo-anonovo-compacto-192.webp";
 import compactPng128 from "@/assets/seasonal/anonovo/logo-anonovo-compacto-128.png";
 
-const Banner = lazy(() => import("./AnoNovoBanner"));
-const Overlay = lazy(() => import("./AnoNovoOverlay"));
-const HeroScene = lazy(() => import("./AnoNovoHeroScene"));
-const FooterScene = lazy(() => import("./AnoNovoFooterScene"));
-const KidsAccent = lazy(() => import("./AnoNovoKidsAccent"));
+const PlainStrip = () => <div className="h-10 bg-[#14100e]" aria-hidden="true" />;
+
+const Banner = optionalLazy(() => import("./AnoNovoBanner"), PlainStrip);
+const Overlay = optionalLazy(() => import("./AnoNovoOverlay"));
+const HeroScene = optionalLazy(() => import("./AnoNovoHeroScene"));
+const FooterScene = optionalLazy(() => import("./AnoNovoFooterScene"));
+const KidsAccent = optionalLazy(() => import("./AnoNovoKidsAccent"));
 
 export { ANONOVO_BANNER_DISMISS_KEY };
 
@@ -113,7 +116,7 @@ export function AnoNovoBannerSlot() {
   }, [show]);
   if (!show) return null;
   return (
-    <Suspense fallback={<div className="h-10 bg-[#14100e]" aria-hidden="true" />}>
+    <Suspense fallback={<PlainStrip />}>
       <Banner onClose={() => setOpen(false)} />
     </Suspense>
   );
